@@ -187,7 +187,7 @@ extern ssize_t ksu_kernel_write_compat(struct file *p, const void *buf, size_t c
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
 #define ksu_access_ok(addr, size) access_ok(addr, size)
 #else
-#define ksu_access_ok(addr, size) access_ok(VERIFY_READ, addr, size)
+#define ksu_access_ok(addr, size) access_ok(addr, size)
 #endif
 
 // https://elixir.bootlin.com/linux/v5.3-rc1/source/kernel/signal.c#L1613

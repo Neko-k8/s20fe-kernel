@@ -2668,8 +2668,7 @@ static int internal_get_user_pages_fast(unsigned long start, int nr_pages,
 
 	if (end <= start)
 		return 0;
-	if (unlikely(!access_ok((gup_flags & FOLL_WRITE) ? VERIFY_WRITE : VERIFY_READ,
-					(void __user *)start, len)))
+	if (unlikely(!access_ok((void __user *)start, len)))
 		return -EFAULT;
 
 	/*
