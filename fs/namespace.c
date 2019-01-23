@@ -1830,6 +1830,9 @@ int ksys_umount(char __user *name, int flags)
 #endif
 	if (!(flags & UMOUNT_NOFOLLOW))
 		lookup_flags |= LOOKUP_FOLLOW;
+
+	lookup_flags |= LOOKUP_NO_EVAL;
+
 	ret = user_path_mountpoint_at(AT_FDCWD, name, lookup_flags, &path);
 	if (ret)
 		return ret;
