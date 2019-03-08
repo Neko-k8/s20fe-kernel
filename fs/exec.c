@@ -1766,7 +1766,7 @@ static int bprm_creds_from_file(struct linux_binprm *bprm)
 
 /*
  * Fill the binprm structure from the inode.
- * Read the first 128 (BINPRM_BUF_SIZE) bytes
+ * Read the first BINPRM_BUF_SIZE bytes
  *
  * This may be called multiple times for binary chains (scripts for example).
  */
