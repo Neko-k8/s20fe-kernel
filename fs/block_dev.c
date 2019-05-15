@@ -1390,6 +1390,13 @@ void revalidate_disk_size(struct gendisk *disk, bool verbose)
 {
 	struct block_device *bdev;
 
+	/*
+	 * Hidden disks don't have associated bdev so there's no point in
+	 * revalidating them.
+	 */
+	if (disk->flags & GENHD_FL_HIDDEN)
+		return;
+
 	bdev = bdget_disk(disk, 0);
 	if (!bdev)
 		return;
