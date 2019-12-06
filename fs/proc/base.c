@@ -2105,8 +2105,8 @@ static const char *proc_pid_get_link(struct dentry *dentry,
 	if (error)
 		return ERR_PTR(error);
 
-	nd_jump_link(&path);
-	return NULL;
+	error = nd_jump_link(&path);
+	return ERR_PTR(error);
 }
 
 static int do_proc_readlink(struct path *path, char __user *buffer, int buflen)
