@@ -1815,7 +1815,7 @@ int path_umount(struct path *path, int flags)
 
 int ksys_umount(char __user *name, int flags)
 {
-	int lookup_flags = 0;
+	int lookup_flags = LOOKUP_MOUNTPOINT;
 	struct path path;
 	int ret;
 
@@ -1830,7 +1830,7 @@ int ksys_umount(char __user *name, int flags)
 #endif
 	if (!(flags & UMOUNT_NOFOLLOW))
 		lookup_flags |= LOOKUP_FOLLOW;
-	ret = user_path_mountpoint_at(AT_FDCWD, name, lookup_flags, &path);
+	ret = user_path_at(AT_FDCWD, name, lookup_flags, &path);
 	if (ret)
 		return ret;
 	return path_umount(&path, flags);
