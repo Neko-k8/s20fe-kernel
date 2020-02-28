@@ -809,6 +809,9 @@ extern int scsi_host_unblock(struct Scsi_Host *shost, int new_state);
 extern void scsi_reset_tw_state(struct Scsi_Host *);
 #endif
 
+void scsi_host_busy_iter(struct Scsi_Host *,
+			 bool (*fn)(struct scsi_cmnd *, void *, bool), void *priv);
+
 struct class_container;
 
 /*
