@@ -212,6 +212,8 @@ struct scsi_device {
 	/* If non-zero, use timeout (in jiffies) for all commands */
 	unsigned int timeout_override;
 
+	bool offline_already;		/* Device offline message logged */
+
 	atomic_t disk_events_disable_depth; /* disable depth for disk events */
 
 	DECLARE_BITMAP(supported_events, SDEV_EVT_MAXBITS); /* supported events */
