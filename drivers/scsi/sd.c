@@ -2990,12 +2990,16 @@ static void sd_read_block_characteristics(struct scsi_disk *sdkp)
 		if (sdkp->zoned == 1)
 			/* Host-aware */
 			q->limits.zoned = BLK_ZONED_HA;
-		else
+		else {
 			/*
 			 * Treat drive-managed devices as
 			 * regular block devices.
 			 */
 			q->limits.zoned = BLK_ZONED_NONE;
+			if (sdkp->zoned == 2 && sdkp->first_scan)
+				sd_printk(KERN_NOTICE, sdkp,
+					  "Drive-managed SMR disk\n");
+		}
 	}
 	if (blk_queue_is_zoned(q) && sdkp->first_scan)
 		sd_printk(KERN_NOTICE, sdkp, "Host-%s zoned block device\n",
