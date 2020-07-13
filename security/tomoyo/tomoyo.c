@@ -125,7 +125,7 @@ static int tomoyo_bprm_check_security(struct linux_binprm *bprm)
 	blob = tomoyo_cred(bprm->cred);
 	domain = *blob;
 	/*
-	 * Execute permission is checked against pathname passed to do_execve()
+	 * Execute permission is checked against pathname passed to execve()
 	 * using current domain.
 	 */
 	if (!domain) {
@@ -333,7 +333,7 @@ static int tomoyo_file_fcntl(struct file *file, unsigned int cmd,
 static int tomoyo_file_open(struct file *f)
 {
 	int flags = f->f_flags;
-	/* Don't check read permission here if called from do_execve(). */
+	/* Don't check read permission here if called from execve(). */
 	if (current->in_execve)
 		return 0;
 	return tomoyo_check_open_permission(tomoyo_domain(), &f->f_path, flags);
