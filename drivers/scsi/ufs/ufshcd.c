@@ -9411,16 +9411,11 @@ static int ufshcd_abort(struct scsi_cmnd *cmd)
 	}
 
 cleanup:
-	scsi_dma_unmap(cmd);
-
+	/* The interrupt handler may have completed the command meanwhile */
 	spin_lock_irqsave(host->host_lock, flags);
-	ufshcd_outstanding_req_clear(hba, tag);
-	hba->lrb[tag].cmd = NULL;
+	if (test_bit(tag, &hba->outstanding_reqs))
+		__ufshcd_transfer_req_compl(hba, (1UL << tag));
 	spin_unlock_irqrestore(host->host_lock, flags);
-
-	clear_bit_unlock(tag, &hba->lrb_in_use);
-	wake_up(&hba->dev_cmd.tag_wq);
-
 out:
 	if (!err) {
 		lrbp->cmd = NULL;
@@ -9439,10 +9434,7 @@ out:
 		err = FAILED;
 	}
 
-	/*
-	 * This ufshcd_release_all() corresponds to the original scsi cmd that
-	 * got aborted here (as we won't get any IRQ for it).
-	 */
+	/* This corresponds to the ufshcd_hold_all() above */
 	ufshcd_release_all(hba);
 	return err;
 }
