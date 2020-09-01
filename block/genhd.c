@@ -643,7 +643,7 @@ static void disk_scan_partitions(struct gendisk *disk)
 	if (!bdev)
 		return;
 
-	bdev->bd_invalidated = 1;
+	set_bit(BDEV_NEED_PART_SCAN, &bdev->bd_flags);
 	if (!blkdev_get(bdev, FMODE_READ, NULL))
 		blkdev_put(bdev, FMODE_READ);
 }
