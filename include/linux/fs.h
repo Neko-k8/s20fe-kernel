@@ -2881,6 +2881,7 @@ extern bool is_bad_inode(struct inode *);
 extern int revalidate_disk(struct gendisk *);
 extern void revalidate_disk_size(struct gendisk *disk, bool verbose);
 extern int check_disk_change(struct block_device *);
+extern bool bdev_check_media_change(struct block_device *bdev);
 extern int __invalidate_device(struct block_device *, bool);
 #endif
 unsigned long invalidate_mapping_pages(struct address_space *mapping,
