@@ -3395,7 +3395,7 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 		sd_printk(KERN_NOTICE, sdkp, "bdget_disk, bdev is NULL\n");
 		goto exit;
 	}
-	set_bit(BDEV_NEED_PART_SCAN, &bdev->bd_flags);
+	set_bit(GD_NEED_PART_SCAN, &gd->state);
 	err = blkdev_get(bdev, FMODE_READ, NULL);
 	if (err < 0) {
 		sd_printk(KERN_NOTICE, sdkp,

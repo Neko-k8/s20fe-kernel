@@ -643,7 +643,7 @@ static void disk_scan_partitions(struct gendisk *disk)
 	if (!bdev)
 		return;
 
-	set_bit(BDEV_NEED_PART_SCAN, &bdev->bd_flags);
+	set_bit(GD_NEED_PART_SCAN, &disk->state);
 	if (!blkdev_get(bdev, FMODE_READ, NULL))
 		blkdev_put(bdev, FMODE_READ);
 }
@@ -2437,7 +2437,7 @@ bool bdev_check_media_change(struct block_device *bdev)
 	if (__invalidate_device(bdev, true))
 		pr_warn("VFS: busy inodes on changed media %s\n",
 			bdev->bd_disk->disk_name);
-	set_bit(BDEV_NEED_PART_SCAN, &bdev->bd_flags);
+	set_bit(GD_NEED_PART_SCAN, &bdev->bd_disk->state);
 	return true;
 }
 EXPORT_SYMBOL(bdev_check_media_change);
