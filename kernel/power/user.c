@@ -75,8 +75,7 @@ static int snapshot_open(struct inode *inode, struct file *filp)
 	memset(&data->handle, 0, sizeof(struct snapshot_handle));
 	if ((filp->f_flags & O_ACCMODE) == O_RDONLY) {
 		/* Hibernating.  The image device should be accessible. */
-		data->swap = swsusp_resume_device ?
-			swap_type_of(swsusp_resume_device, 0, NULL) : -1;
+		data->swap = swap_type_of(swsusp_resume_device, 0);
 		data->mode = O_RDONLY;
 		data->free_bitmaps = false;
 		error = __pm_notifier_call_chain(PM_HIBERNATION_PREPARE, -1, &nr_calls);
@@ -379,7 +378,6 @@ static long snapshot_ioctl(struct file *filp, unsigned int cmd,
 			error = -EPERM;
 		} else {
 			struct resume_swap_area swap_area;
-			struct block_device *bdev;
 			dev_t swdev;
 
 			error = copy_from_user(&swap_area, (void __user *)arg,
@@ -394,19 +392,12 @@ static long snapshot_ioctl(struct file *filp, unsigned int cmd,
 			 * so we need to recode them
 			 */
 			swdev = new_decode_dev(swap_area.dev);
-			if (swdev) {
-				offset = swap_area.offset;
-				data->swap = swap_type_of(swdev, offset, &bdev);
-				if (data->swap < 0) {
-					error = -ENODEV;
-				} else {
-					data->dev = bdev->bd_dev;
-					bdput(bdev);
-				}
-			} else {
-				data->swap = -1;
-				error = -EINVAL;
-			}
+			offset = swap_area.offset;
+			data->swap = swap_type_of(swdev, offset);
+			if (data->swap < 0)
+				error = swdev ? -ENODEV : -EINVAL;
+			else
+				data->dev = swdev;
 		}
 		break;
 
