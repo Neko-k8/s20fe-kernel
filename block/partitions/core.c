@@ -348,7 +348,7 @@ void delete_partition(struct hd_struct *part)
 	 */
 	blk_invalidate_devt(part_devt(part));
 
-	bdev = bdget(part_devt(part));
+	bdev = bdget_part(part);
 	if (bdev) {
 		remove_inode_hash(bdev->bd_inode);
 		bdput(bdev);
@@ -567,7 +567,7 @@ int bdev_resize_partition(struct block_device *bdev, int partno,
 		return -ENXIO;
 
 	ret = -ENOMEM;
-	bdevp = bdget(part_devt(part));
+	bdevp = bdget_part(part);
 	if (!bdevp)
 		goto out_put_part;
 

@@ -2738,7 +2738,7 @@ int __register_blkdev(unsigned int major, const char *name,
 	__register_blkdev(major, name, NULL)
 extern void unregister_blkdev(unsigned int, const char *);
 extern struct block_device *I_BDEV(struct inode *inode);
-extern struct block_device *bdget(dev_t);
+extern struct block_device *bdget_part(struct hd_struct *part);
 extern struct block_device *bdgrab(struct block_device *bdev);
 extern void bd_set_nr_sectors(struct block_device *bdev, sector_t sectors);
 extern void bd_forget(struct inode *inode);
