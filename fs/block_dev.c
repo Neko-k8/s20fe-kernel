@@ -1360,7 +1360,6 @@ void revalidate_disk_size(struct gendisk *disk, bool verbose)
 		bdput(bdev);
 	}
 }
-EXPORT_SYMBOL(revalidate_disk_size);
 
 /**
  * revalidate_disk - wrapper for lower-level driver's revalidate_disk call-back
