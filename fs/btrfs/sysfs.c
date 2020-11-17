@@ -719,15 +719,13 @@ static void init_feature_attrs(void)
 int btrfs_sysfs_rm_device_link(struct btrfs_fs_devices *fs_devices,
 		struct btrfs_device *one_device)
 {
-	struct hd_struct *disk;
 	struct kobject *disk_kobj;
 
 	if (!fs_devices->device_dir_kobj)
 		return -EINVAL;
 
 	if (one_device && one_device->bdev) {
-		disk = one_device->bdev->bd_part;
-		disk_kobj = &part_to_dev(disk)->kobj;
+		disk_kobj = bdev_kobj(one_device->bdev);
 
 		sysfs_remove_link(fs_devices->device_dir_kobj,
 						disk_kobj->name);
@@ -740,8 +738,7 @@ int btrfs_sysfs_rm_device_link(struct btrfs_fs_devices *fs_devices,
 			&fs_devices->devices, dev_list) {
 		if (!one_device->bdev)
 			continue;
-		disk = one_device->bdev->bd_part;
-		disk_kobj = &part_to_dev(disk)->kobj;
+		disk_kobj = bdev_kobj(one_device->bdev);
 
 		sysfs_remove_link(fs_devices->device_dir_kobj,
 						disk_kobj->name);
@@ -771,7 +768,6 @@ int btrfs_sysfs_add_device_link(struct btrfs_fs_devices *fs_devices,
 
 	nofs_flag = memalloc_nofs_save();
 	list_for_each_entry(dev, &fs_devices->devices, dev_list) {
-		struct hd_struct *disk;
 		struct kobject *disk_kobj;
 
 		if (!dev->bdev)
@@ -780,8 +776,7 @@ int btrfs_sysfs_add_device_link(struct btrfs_fs_devices *fs_devices,
 		if (one_device && one_device != dev)
 			continue;
 
-		disk = dev->bdev->bd_part;
-		disk_kobj = &part_to_dev(disk)->kobj;
+		disk_kobj = bdev_kobj(dev->bdev);
 
 		error = sysfs_create_link(fs_devices->device_dir_kobj,
 					  disk_kobj, disk_kobj->name);
