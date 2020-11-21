@@ -176,4 +176,10 @@ struct fwnode_operations {
 
 void fw_devlink_pause(void);
 void fw_devlink_resume(void);
+static inline void fwnode_init(struct fwnode_handle *fwnode,
+			       const struct fwnode_operations *ops)
+{
+	fwnode->ops = ops;
+}
+
 #endif
