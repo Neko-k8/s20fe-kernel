@@ -699,7 +699,6 @@ struct inode {
 	struct list_head	i_devices;
 	union {
 		struct pipe_inode_info	*i_pipe;
-		struct block_device	*i_bdev;
 		struct cdev		*i_cdev;
 		char			*i_link;
 		unsigned		i_dir_seq;
@@ -2864,7 +2863,7 @@ static inline void unregister_chrdev(unsigned int major, const char *name)
 #ifdef CONFIG_BLOCK
 #define BLKDEV_MAJOR_MAX	512
 extern const char *bdevname(struct block_device *bdev, char *buffer);
-extern struct block_device *lookup_bdev(const char *);
+extern int lookup_bdev(const char *pathname, dev_t *dev);
 extern void blkdev_show(struct seq_file *,off_t);
 
 #else
