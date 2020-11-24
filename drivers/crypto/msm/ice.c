@@ -1292,13 +1292,13 @@ int qcom_ice_config_start(struct request *req,
 		return 0;
 	}
 
-	if (ice_fde_flag && req->part && req->part->bdev->bd_meta_info
-				&& req->part->bdev->bd_meta_info->volname[0]) {
-		if (!strcmp(req->part->bdev->bd_meta_info->volname, "userdata")) {
-			sec_end = req->part->bdev->bd_start_sect +
-				bdev_nr_sectors(req->part->bdev) -
+	if (ice_fde_flag && req->part && req->part->bd_meta_info
+				&& req->part->bd_meta_info->volname[0]) {
+		if (!strcmp(req->part->bd_meta_info->volname, "userdata")) {
+			sec_end = req->part->bd_start_sect +
+				bdev_nr_sectors(req->part) -
 					QCOM_UD_FOOTER_SECS;
-			if ((req->__sector >= req->part->bdev->bd_start_sect) &&
+			if ((req->__sector >= req->part->bd_start_sect) &&
 				(req->__sector < sec_end)) {
 				/*
 				 * Ugly hack to address non-block-size aligned

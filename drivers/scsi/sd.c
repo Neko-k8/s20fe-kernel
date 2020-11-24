@@ -3516,7 +3516,7 @@ static void sd_probe_async(void *data, async_cookie_t cookie)
 
 #if defined(CONFIG_UFS_DATA_LOG)
 	if (sdp->host->by_ufs && !strcmp(gd->disk_name, "sda")) {
-		struct hd_struct *part;
+		struct block_device *part;
 		int i;
 		sdp->host->ufs_system_start = 0;
 		sdp->host->ufs_system_end = 0;
@@ -3528,14 +3528,14 @@ static void sd_probe_async(void *data, async_cookie_t cookie)
 			part = gd->part_tbl->part[i];
 			if (!part)
 				break;
-			if (!strncmp(part->bdev->bd_meta_info->volname, "SUPER", 5) ||
-					!strncmp(part->bdev->bd_meta_info->volname, "super", 5)) {
-				sdp->host->ufs_system_start = part->bdev->bd_start_sect;
-				sdp->host->ufs_system_end = (part->bdev->bd_start_sect + bdev_nr_sectors(part->bdev));
+			if (!strncmp(part->bd_meta_info->volname, "SUPER", 5) ||
+					!strncmp(part->bd_meta_info->volname, "super", 5)) {
+				sdp->host->ufs_system_start = part->bd_start_sect;
+				sdp->host->ufs_system_end = (part->bd_start_sect + bdev_nr_sectors(part));
 				sdp->host->ufs_sys_log_en = true;
 				sd_printk(KERN_NOTICE, sdkp, "UFS data logging enabled\n");
 				sd_printk(KERN_NOTICE, sdkp, "UFS %s partition, from : %ld, to %ld\n",
-						part->bdev->bd_meta_info->volname,
+						part->bd_meta_info->volname,
 						(unsigned long)sdp->host->ufs_system_start,
 						(unsigned long)sdp->host->ufs_system_end);
 				break;

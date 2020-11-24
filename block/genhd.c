@@ -139,7 +139,7 @@ static void part_stat_read_all(struct hd_struct *part, struct disk_stats *stat)
 	}
 }
 
-static unsigned int part_in_flight(struct hd_struct *part)
+static unsigned int part_in_flight(struct block_device *part)
 {
 	unsigned int inflight = 0;
 	int cpu;
@@ -154,7 +154,8 @@ static unsigned int part_in_flight(struct hd_struct *part)
 	return inflight;
 }
 
-static void part_in_flight_rw(struct hd_struct *part, unsigned int inflight[2])
+static void part_in_flight_rw(struct block_device *part,
+		unsigned int inflight[2])
 {
 	int cpu;
 
@@ -170,7 +171,7 @@ static void part_in_flight_rw(struct hd_struct *part, unsigned int inflight[2])
 		inflight[1] = 0;
 }
 
-struct hd_struct *__disk_get_part(struct gendisk *disk, int partno)
+struct block_device *__disk_get_part(struct gendisk *disk, int partno)
 {
 	struct disk_part_tbl *ptbl = rcu_dereference(disk->part_tbl);
 
@@ -195,15 +196,21 @@ struct hd_struct *__disk_get_part(struct gendisk *disk, int partno)
  */
 struct hd_struct *disk_get_part(struct gendisk *disk, int partno)
 {
+	struct block_device *bdev;
 	struct hd_struct *part;
 
 	rcu_read_lock();
-	part = __disk_get_part(disk, partno);
-	if (part)
-		get_device(part_to_dev(part));
+	bdev = __disk_get_part(disk, partno);
+	if (!bdev)
+		goto fail;
+	part = bdev->bd_part;
+	if (!kobject_get_unless_zero(&part_to_dev(part)->kobj))
+		goto fail;
 	rcu_read_unlock();
-
 	return part;
+fail:
+	rcu_read_unlock();
+	return NULL;
 }
 
 /**
@@ -251,18 +258,18 @@ struct hd_struct *disk_part_iter_next(struct disk_part_iter *piter)
 
 	/* iterate to the next partition */
 	for (; piter->idx != ptbl->len; piter->idx += 1) {
-		struct hd_struct *part;
+		struct block_device *part;
 
 		part = rcu_dereference(ptbl->part[piter->idx]);
 		if (!part)
 			continue;
-		get_device(part_to_dev(part));
-		piter->part = part;
-		if (!bdev_nr_sectors(part->bdev) &&
+		get_device(part_to_dev(part->bd_part));
+		piter->part = part->bd_part;
+		if (!bdev_nr_sectors(part) &&
 		    !(piter->flags & DISK_PITER_INCL_EMPTY) &&
 		    !(piter->flags & DISK_PITER_INCL_EMPTY_PART0 &&
 		      piter->idx == 0)) {
-			put_device(part_to_dev(part));
+			put_device(part_to_dev(part->bd_part));
 			piter->part = NULL;
 			continue;
 		}
@@ -291,10 +298,10 @@ void disk_part_iter_exit(struct disk_part_iter *piter)
 	piter->part = NULL;
 }
 
-static inline int sector_in_part(struct hd_struct *part, sector_t sector)
+static inline int sector_in_part(struct block_device *part, sector_t sector)
 {
-	return part->bdev->bd_start_sect <= sector &&
-		sector < part->bdev->bd_start_sect + bdev_nr_sectors(part->bdev);
+	return part->bd_start_sect <= sector &&
+		sector < part->bd_start_sect + bdev_nr_sectors(part);
 }
 
 /**
@@ -312,10 +319,10 @@ static inline int sector_in_part(struct hd_struct *part, sector_t sector)
  * Found partition on success, part0 is returned if no partition matches
  * or the matched partition is being deleted.
  */
-struct hd_struct *disk_map_sector_rcu(struct gendisk *disk, sector_t sector)
+struct block_device *disk_map_sector_rcu(struct gendisk *disk, sector_t sector)
 {
 	struct disk_part_tbl *ptbl;
-	struct hd_struct *part;
+	struct block_device *part;
 	int i;
 
 	rcu_read_lock();
@@ -334,7 +341,7 @@ struct hd_struct *disk_map_sector_rcu(struct gendisk *disk, sector_t sector)
 		}
 	}
 
-	part = disk->part0->bd_part;
+	part = disk->part0;
 out_unlock:
 	rcu_read_unlock();
 	return part;
@@ -858,7 +865,7 @@ void del_gendisk(struct gendisk *disk)
 	kobject_put(disk->part0->bd_holder_dir);
 	kobject_put(disk->slave_dir);
 
-	part_stat_set_all(disk->part0->bd_part, 0);
+	part_stat_set_all(disk->part0, 0);
 	disk->part0->bd_stamp = 0;
 	if (!sysfs_deprecated)
 		sysfs_remove_link(block_depr, dev_name(disk_to_dev(disk)));
@@ -1168,12 +1175,12 @@ static ssize_t disk_ios_show(struct device *dev,
 	long hours;
 	int ret;
 
-	new.ios[STAT_READ] = part_stat_read(hd, ios[STAT_READ]);
-	new.ios[STAT_WRITE] = part_stat_read(hd, ios[STAT_WRITE]);
-	new.ios[STAT_DISCARD] = part_stat_read(hd, ios[STAT_DISCARD]);
-	new.sectors[STAT_READ] = part_stat_read(hd, sectors[STAT_READ]);
-	new.sectors[STAT_WRITE] = part_stat_read(hd, sectors[STAT_WRITE]);
-	new.sectors[STAT_DISCARD] = part_stat_read(hd, sectors[STAT_DISCARD]);
+	new.ios[STAT_READ] = part_stat_read(hd->bdev, ios[STAT_READ]);
+	new.ios[STAT_WRITE] = part_stat_read(hd->bdev, ios[STAT_WRITE]);
+	new.ios[STAT_DISCARD] = part_stat_read(hd->bdev, ios[STAT_DISCARD]);
+	new.sectors[STAT_READ] = part_stat_read(hd->bdev, sectors[STAT_READ]);
+	new.sectors[STAT_WRITE] = part_stat_read(hd->bdev, sectors[STAT_WRITE]);
+	new.sectors[STAT_DISCARD] = part_stat_read(hd->bdev, sectors[STAT_DISCARD]);
 	new.iot = (unsigned long)(disk->queue->in_flight_time / USEC_PER_SEC);
 
 	discard_ios = UNSIGNED_DIFF(new.ios[STAT_DISCARD], old->ios[STAT_DISCARD]);
@@ -1272,7 +1279,7 @@ static ssize_t iobd_show(struct device *dev,
 
 	for (idx = 0; idx < 3; idx++) /* READ, WRITE and DISCARD */
 		for (sg = 0; sg < IO_SIZE_GROUP_MAX; sg++)
-			new.size_cnt[idx][sg] = part_stat_read(hd, size_cnt[idx][sg]);
+			new.size_cnt[idx][sg] = part_stat_read(hd->bdev, size_cnt[idx][sg]);
 
 	ret = sprintf(buf, "\"FTC0\":\"%lu\",\"FTC1\":\"%lu\","
 			   "\"FTC2\":\"%lu\",\"FTC3\":\"%lu\","
@@ -1416,12 +1423,12 @@ ssize_t part_stat_show(struct device *dev,
 	unsigned int inflight;
 
 	if (queue_is_mq(q))
-		inflight = blk_mq_in_flight(q, p);
+		inflight = blk_mq_in_flight(q, p->bdev);
 	else
-		inflight = part_in_flight(p);
+		inflight = part_in_flight(p->bdev);
 
 	if (inflight)
-		update_io_ticks(p, jiffies, true);
+		update_io_ticks(p->bdev, jiffies, true);
 	part_stat_read_all(p, &stat);
 	return sprintf(buf,
 		"%8lu %8lu %8llu %8u "
@@ -1461,9 +1468,9 @@ ssize_t part_inflight_show(struct device *dev, struct device_attribute *attr,
 	unsigned int inflight[2];
 
 	if (queue_is_mq(q))
-		blk_mq_in_flight_rw(q, p, inflight);
+		blk_mq_in_flight_rw(q, p->bdev, inflight);
 	else
-		part_in_flight_rw(p, inflight);
+		part_in_flight_rw(p->bdev, inflight);
 
 	return sprintf(buf, "%8u %8u\n", inflight[0], inflight[1]);
 }
@@ -1771,12 +1778,12 @@ static int diskstats_show(struct seq_file *seqf, void *v)
 	disk_part_iter_init(&piter, gp, DISK_PITER_INCL_EMPTY_PART0);
 	while ((hd = disk_part_iter_next(&piter))) {
 		if (queue_is_mq(gp->queue))
-			inflight = blk_mq_in_flight(gp->queue, hd);
+			inflight = blk_mq_in_flight(gp->queue, hd->bdev);
 		else
-			inflight = part_in_flight(hd);
+			inflight = part_in_flight(hd->bdev);
 
 		if (inflight)
-			update_io_ticks(hd, jiffies, true);
+			update_io_ticks(hd->bdev, jiffies, true);
 		part_stat_read_all(hd, &stat);
 		seq_printf(seqf, "%4d %7d %s "
 			   "%lu %lu %lu %u "
@@ -1844,7 +1851,7 @@ static int iostats_show(struct seq_file *seqf, void *v)
 
 	disk_part_iter_init(&piter, gp, DISK_PITER_INCL_EMPTY_PART0);
 	while ((hd = disk_part_iter_next(&piter))) {
-		part_in_flight_rw(hd, inflight);
+		part_in_flight_rw(hd->bdev, inflight);
 		uptime = ktime_to_ns(ktime_get());
 		uptime /= 1000000; /* in ms */
 		bdi = gp->queue->backing_dev_info;
@@ -1856,26 +1863,26 @@ static int iostats_show(struct seq_file *seqf, void *v)
 				"%lu.%03lu\n",
 				MAJOR(part_devt(hd)), MINOR(part_devt(hd)),
 				disk_name(gp, hd->partno, buf),
-				part_stat_read(hd, ios[STAT_READ]),
-				part_stat_read(hd, merges[STAT_READ]),
-				part_stat_read(hd, sectors[STAT_READ]),
-				(unsigned int)part_stat_read_msecs(hd, STAT_READ),
+				part_stat_read(hd->bdev, ios[STAT_READ]),
+				part_stat_read(hd->bdev, merges[STAT_READ]),
+				part_stat_read(hd->bdev, sectors[STAT_READ]),
+				(unsigned int)part_stat_read_msecs(hd->bdev, STAT_READ),
 
-				part_stat_read(hd, ios[WRITE]) + part_stat_read(hd, ios[STAT_DISCARD]),
-				part_stat_read(hd, merges[WRITE]) + part_stat_read(hd, merges[STAT_DISCARD]),
-				part_stat_read(hd, sectors[WRITE]) + part_stat_read(hd, sectors[STAT_DISCARD]),
-				(unsigned int)part_stat_read_msecs(hd, STAT_WRITE),
+				part_stat_read(hd->bdev, ios[WRITE]) + part_stat_read(hd->bdev, ios[STAT_DISCARD]),
+				part_stat_read(hd->bdev, merges[WRITE]) + part_stat_read(hd->bdev, merges[STAT_DISCARD]),
+				part_stat_read(hd->bdev, sectors[WRITE]) + part_stat_read(hd->bdev, sectors[STAT_DISCARD]),
+				(unsigned int)part_stat_read_msecs(hd->bdev, STAT_WRITE),
 				inflight[0] + inflight[1],
-				jiffies_to_msecs(part_stat_read(hd, io_ticks)),
-				(unsigned int)div_u64(part_stat_read(hd, nsecs[STAT_READ]) +
-					part_stat_read(hd, nsecs[STAT_WRITE]) +
-					part_stat_read(hd, nsecs[STAT_DISCARD]) +
-					part_stat_read(hd, nsecs[STAT_FLUSH]),
+				jiffies_to_msecs(part_stat_read(hd->bdev, io_ticks)),
+				(unsigned int)div_u64(part_stat_read(hd->bdev, nsecs[STAT_READ]) +
+					part_stat_read(hd->bdev, nsecs[STAT_WRITE]) +
+					part_stat_read(hd->bdev, nsecs[STAT_DISCARD]) +
+					part_stat_read(hd->bdev, nsecs[STAT_FLUSH]),
 					NSEC_PER_MSEC),
 				/* following are added */
-				part_stat_read(hd, ios[STAT_DISCARD]),
-				part_stat_read(hd, sectors[STAT_DISCARD]),
-				part_stat_read(hd, flush_ios),
+				part_stat_read(hd->bdev, ios[STAT_DISCARD]),
+				part_stat_read(hd->bdev, sectors[STAT_DISCARD]),
+				part_stat_read(hd->bdev, flush_ios),
 				gp->queue->flush_ios,
 
 				inflight[0], /* read request count */
@@ -1970,7 +1977,7 @@ struct gendisk *__alloc_disk_node(int minors, int node_id)
 		goto out_bdput;
 
 	ptbl = rcu_dereference_protected(disk->part_tbl, 1);
-	rcu_assign_pointer(ptbl->part[0], disk->part0->bd_part);
+	rcu_assign_pointer(ptbl->part[0], disk->part0);
 
 	disk->minors = minors;
 	rand_initialize_disk(disk);

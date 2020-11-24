@@ -95,7 +95,7 @@ static void blk_mq_hctx_clear_pending(struct blk_mq_hw_ctx *hctx,
 }
 
 struct mq_inflight {
-	struct hd_struct *part;
+	struct block_device *part;
 	unsigned int inflight[2];
 };
 
@@ -133,13 +133,14 @@ static bool blk_mq_check_disk_inflight(struct blk_mq_hw_ctx *hctx,
 static void blk_mq_count_in_flight(struct request_queue *q,
 				   struct mq_inflight *mi)
 {
-	if (mi->part->partno)
+	if (mi->part->bd_partno)
 		blk_mq_queue_tag_busy_iter(q, blk_mq_check_inflight, mi);
 	else
 		blk_mq_queue_tag_busy_iter(q, blk_mq_check_disk_inflight, mi);
 }
 
-unsigned int blk_mq_in_flight(struct request_queue *q, struct hd_struct *part)
+unsigned int blk_mq_in_flight(struct request_queue *q,
+		struct block_device *part)
 {
 	struct mq_inflight mi = { .part = part };
 
@@ -148,8 +149,8 @@ unsigned int blk_mq_in_flight(struct request_queue *q, struct hd_struct *part)
 	return mi.inflight[0] + mi.inflight[1];
 }
 
-void blk_mq_in_flight_rw(struct request_queue *q, struct hd_struct *part,
-			 unsigned int inflight[2])
+void blk_mq_in_flight_rw(struct request_queue *q, struct block_device *part,
+		unsigned int inflight[2])
 {
 	struct mq_inflight mi = { .part = part };
 

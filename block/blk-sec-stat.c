@@ -63,14 +63,14 @@ static inline void blk_sec_get_boottime(struct timespec64 *ts)
 static ssize_t diskios_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
 {
 	struct gendisk *gd = blk_sec_internal_disk();
-	struct hd_struct *bdev;
+	struct block_device *bdev;
 	long hours;
 	int ret;
 
 	if (unlikely(!gd))
 		return -EINVAL;
 
-	bdev = gd->part0->bd_part;
+	bdev = gd->part0;
 
 	new.ios[STAT_READ] = part_stat_read(bdev, ios[STAT_READ]);
 	new.ios[STAT_WRITE] = part_stat_read(bdev, ios[STAT_WRITE]);
