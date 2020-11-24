@@ -1612,9 +1612,9 @@ void update_io_ticks(struct hd_struct *part, unsigned long now, bool end)
 {
 	unsigned long stamp;
 again:
-	stamp = READ_ONCE(part->stamp);
+	stamp = READ_ONCE(part->bdev->bd_stamp);
 	if (unlikely(time_after(now, stamp))) {
-		if (likely(cmpxchg(&part->stamp, stamp, now) == stamp)) {
+		if (likely(cmpxchg(&part->bdev->bd_stamp, stamp, now) == stamp)) {
 			part_stat_lock();
 			__part_stat_add(part, io_ticks, end ? now - stamp : 1);
 			part_stat_unlock();
