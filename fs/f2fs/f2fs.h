@@ -1007,7 +1007,7 @@ static inline void print_block_data(struct super_block *sb, sector_t blocknr,
 
 	pr_err("As F2FS-fs error, printing data in hex\n");
 	pr_err(" [partition info] s_id : %s, start sector# : %lu\n"
-			, sb->s_id, sb->s_bdev->bd_part->start_sect);
+			, sb->s_id, (unsigned long)get_start_sect(sb->s_bdev));
 	pr_err(" dump block# : %lu, start offset(byte) : %d\n"
 			, blocknr, start);
 	pr_err(" length(byte) : %d, data_to_dump 0x%pK\n"

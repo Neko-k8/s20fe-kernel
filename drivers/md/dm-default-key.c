@@ -167,8 +167,8 @@ static void default_key_adjust_sector_size_and_iv(char **argv,
 		     !strcmp((*dkc)->dev->bdev->bd_disk->disk_name, "mmcblk0")))
 			(*dkc)->sector_size = SECTOR_SIZE;
 
-		if (dev->bdev->bd_part && !(*dkc)->set_dun)
-			(*dkc)->iv_offset += dev->bdev->bd_part->start_sect;
+		if (!(*dkc)->set_dun)
+			(*dkc)->iv_offset += get_start_sect(dev->bdev);
 	}
 }
 

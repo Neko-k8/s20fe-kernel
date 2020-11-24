@@ -3530,8 +3530,8 @@ static void sd_probe_async(void *data, async_cookie_t cookie)
 				break;
 			if (!strncmp(part->info->volname, "SUPER", 5) ||
 					!strncmp(part->info->volname, "super", 5)) {
-				sdp->host->ufs_system_start = part->start_sect;
-				sdp->host->ufs_system_end = (part->start_sect + bdev_nr_sectors(part->bdev));
+				sdp->host->ufs_system_start = part->bdev->bd_start_sect;
+				sdp->host->ufs_system_end = (part->bdev->bd_start_sect + bdev_nr_sectors(part->bdev));
 				sdp->host->ufs_sys_log_en = true;
 				sd_printk(KERN_NOTICE, sdkp, "UFS data logging enabled\n");
 				sd_printk(KERN_NOTICE, sdkp, "UFS %s partition, from : %ld, to %ld\n",
