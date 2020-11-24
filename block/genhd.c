@@ -547,8 +547,8 @@ int blk_alloc_devt(struct hd_struct *part, dev_t *devt)
 	int idx;
 
 	/* in consecutive minor range? */
-	if (part->partno < disk->minors) {
-		*devt = MKDEV(disk->major, disk->first_minor + part->partno);
+	if (part->bdev->bd_partno < disk->minors) {
+		*devt = MKDEV(disk->major, disk->first_minor + part->bdev->bd_partno);
 		return 0;
 	}
 
@@ -669,11 +669,11 @@ static void register_disk(struct device *parent, struct gendisk *disk)
 		kobject_uevent(&part_to_dev(part)->kobj, KOBJ_ADD);
 		if (part->bdev->bd_meta_info)
 			ST_LOG("<%s> KOBJ_ADD %d:%d, volname %s.", __func__, major,
-					first_minor + part->partno,
+					first_minor + part->bdev->bd_partno,
 					part->bdev->bd_meta_info->volname);
 		else
 			ST_LOG("<%s> KOBJ_ADD %d:%d", __func__, major,
-					first_minor + part->partno);
+					first_minor + part->bdev->bd_partno);
 	}
 	disk_part_iter_exit(&piter);
 
@@ -840,7 +840,7 @@ void del_gendisk(struct gendisk *disk)
 	/* invalidate stuff */
 	disk_part_iter_init(&piter, disk, DISK_PITER_INCL_EMPTY);
 	while ((part = disk_part_iter_next(&piter))) {
-		invalidate_partition(disk, part->partno);
+		invalidate_partition(disk, part->bdev->bd_partno);
 		delete_partition(part);
 	}
 	disk_part_iter_exit(&piter);
@@ -1001,7 +1001,7 @@ void __init printk_all_partitions(void)
 			printk("%s%s %10llu %s %s", is_part0 ? "" : "  ",
 			       bdevt_str(part_devt(part), devt_buf),
 			       (unsigned long long)bdev_nr_sectors(part->bdev) >> 1,
-			       disk_name(disk, part->partno, name_buf),
+			       disk_name(disk, part->bdev->bd_partno, name_buf),
 			       part->bdev->bd_meta_info ?
 					part->bdev->bd_meta_info->uuid : "");
 			if (is_part0) {
@@ -1095,7 +1095,7 @@ static int show_partition(struct seq_file *seqf, void *v)
 		seq_printf(seqf, "%4d  %7d %10llu %s\n",
 			   MAJOR(part_devt(part)), MINOR(part_devt(part)),
 			   (unsigned long long)bdev_nr_sectors(part->bdev) >> 1,
-			   disk_name(sgp, part->partno, buf));
+			   disk_name(sgp, part->bdev->bd_partno, buf));
 	disk_part_iter_exit(&piter);
 
 	return 0;
@@ -1142,7 +1142,7 @@ static int show_iodevs(struct seq_file *seqf, void *v)
 			continue;
 
 		seq_printf(seqf, "%12s\t%12llu\n",
-				disk_name(sgp, part->partno, buf), size);
+				disk_name(sgp, part->bdev->bd_partno, buf), size);
 	}
 	disk_part_iter_exit(&piter);
 
@@ -1793,7 +1793,7 @@ static int diskstats_show(struct seq_file *seqf, void *v)
 			   "%lu %u"
 			   "\n",
 			   MAJOR(part_devt(hd)), MINOR(part_devt(hd)),
-			   disk_name(gp, hd->partno, buf),
+			   disk_name(gp, hd->bdev->bd_partno, buf),
 			   stat.ios[STAT_READ],
 			   stat.merges[STAT_READ],
 			   stat.sectors[STAT_READ],
@@ -1862,7 +1862,7 @@ static int iostats_show(struct seq_file *seqf, void *v)
 				"%u %llu %lu %lu %lu %u "
 				"%lu.%03lu\n",
 				MAJOR(part_devt(hd)), MINOR(part_devt(hd)),
-				disk_name(gp, hd->partno, buf),
+				disk_name(gp, hd->bdev->bd_partno, buf),
 				part_stat_read(hd->bdev, ios[STAT_READ]),
 				part_stat_read(hd->bdev, merges[STAT_READ]),
 				part_stat_read(hd->bdev, sectors[STAT_READ]),

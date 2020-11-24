@@ -60,7 +60,6 @@ struct partition_meta_info {
 struct hd_struct {
 	struct block_device *bdev;
 	struct device __dev;
-	int partno;
 	ANDROID_KABI_RESERVE(1);
 	ANDROID_KABI_RESERVE(2);
 	ANDROID_KABI_RESERVE(3);
@@ -237,7 +236,7 @@ struct gendisk {
 static inline struct gendisk *part_to_disk(struct hd_struct *part)
 {
 	if (likely(part)) {
-		if (part->partno)
+		if (part->bdev->bd_partno)
 			return dev_to_disk(part_to_dev(part)->parent);
 		else
 			return dev_to_disk(part_to_dev(part));

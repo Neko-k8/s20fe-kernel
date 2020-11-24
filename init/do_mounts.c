@@ -143,7 +143,7 @@ static dev_t devt_from_partuuid(const char *uuid_str)
 
 	res = 0;
 	disk = part_to_disk(dev_to_part(dev));
-	part = disk_get_part(disk, dev_to_part(dev)->partno + offset);
+	part = disk_get_part(disk, dev_to_part(dev)->bdev->bd_partno + offset);
 	if (part) {
 		res = part_devt(part);
 		put_device(part_to_dev(part));
