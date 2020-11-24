@@ -3377,7 +3377,7 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 	struct gendisk *gd = sdkp->disk;
 	struct device *ddev = disk_to_dev(gd);
 	struct disk_part_iter piter;
-	struct hd_struct *part;
+	struct block_device *part;
 
 	/* delay uevents, until we scanned partition table */
 	dev_set_uevent_suppress(ddev, 1);
@@ -3398,7 +3398,7 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 			"maybe no media, delete partition\n");
 		disk_part_iter_init(&piter, gd, DISK_PITER_INCL_EMPTY);
 		while ((part = disk_part_iter_next(&piter)))
-			delete_partition(part);
+			delete_partition(part->bd_part);
 		disk_part_iter_exit(&piter);
 		goto exit;
 	}
@@ -3414,7 +3414,7 @@ exit:
 	/* announce possible partitions */
 	disk_part_iter_init(&piter, gd, 0);
 	while ((part = disk_part_iter_next(&piter)))
-		kobject_uevent(&part_to_dev(part)->kobj, KOBJ_ADD);
+		kobject_uevent(bdev_kobj(part), KOBJ_ADD);
 	disk_part_iter_exit(&piter);
 
 	sdkp->async_end = 1;
