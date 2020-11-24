@@ -606,7 +606,7 @@ static int ext4_shutdown(struct super_block *sb, unsigned long arg)
 		if (IS_ERR(ret))
 			return PTR_ERR(ret);
 		set_bit(EXT4_FLAGS_SHUTDOWN, &sbi->s_ext4_flags);
-		thaw_bdev(sb->s_bdev, sb);
+		thaw_bdev(sb->s_bdev);
 		break;
 	case EXT4_GOING_FLAGS_LOGFLUSH:
 		/*
