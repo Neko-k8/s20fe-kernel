@@ -1292,9 +1292,9 @@ int qcom_ice_config_start(struct request *req,
 		return 0;
 	}
 
-	if (ice_fde_flag && req->part && req->part->info
-				&& req->part->info->volname[0]) {
-		if (!strcmp(req->part->info->volname, "userdata")) {
+	if (ice_fde_flag && req->part && req->part->bdev->bd_meta_info
+				&& req->part->bdev->bd_meta_info->volname[0]) {
+		if (!strcmp(req->part->bdev->bd_meta_info->volname, "userdata")) {
 			sec_end = req->part->bdev->bd_start_sect +
 				bdev_nr_sectors(req->part->bdev) -
 					QCOM_UD_FOOTER_SECS;

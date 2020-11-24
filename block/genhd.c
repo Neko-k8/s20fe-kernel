@@ -668,10 +668,10 @@ static void register_disk(struct device *parent, struct gendisk *disk)
 	disk_part_iter_init(&piter, disk, 0);
 	while ((part = disk_part_iter_next(&piter))) {
 		kobject_uevent(&part_to_dev(part)->kobj, KOBJ_ADD);
-		if (part->info)
+		if (part->bdev->bd_meta_info)
 			ST_LOG("<%s> KOBJ_ADD %d:%d, volname %s.", __func__, major,
 					first_minor + part->partno,
-					part->info->volname);
+					part->bdev->bd_meta_info->volname);
 		else
 			ST_LOG("<%s> KOBJ_ADD %d:%d", __func__, major,
 					first_minor + part->partno);
@@ -1003,7 +1003,8 @@ void __init printk_all_partitions(void)
 			       bdevt_str(part_devt(part), devt_buf),
 			       (unsigned long long)bdev_nr_sectors(part->bdev) >> 1,
 			       disk_name(disk, part->partno, name_buf),
-			       part->info ? part->info->uuid : "");
+			       part->bdev->bd_meta_info ?
+					part->bdev->bd_meta_info->uuid : "");
 			if (is_part0) {
 				if (dev->parent && dev->parent->driver)
 					printk(" driver: %s\n",
