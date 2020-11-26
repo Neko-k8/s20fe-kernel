@@ -70,7 +70,7 @@ static ssize_t diskios_show(struct kobject *kobj, struct kobj_attribute *attr, c
 	if (unlikely(!gd))
 		return -EINVAL;
 
-	bdev = &gd->part0;
+	bdev = gd->part0->bd_part;
 
 	new.ios[STAT_READ] = part_stat_read(bdev, ios[STAT_READ]);
 	new.ios[STAT_WRITE] = part_stat_read(bdev, ios[STAT_WRITE]);
