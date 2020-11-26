@@ -77,17 +77,21 @@ static bool is_internal_disk(struct gendisk *disk)
 
 static struct gendisk *find_disk(dev_t devno)
 {
+	struct block_device *bdev;
 	struct gendisk *gd;
-	int partno = 0;
 
-	gd = get_gendisk(devno, &partno);
-	if (!gd)
+	bdev = blkdev_get_no_open(devno);
+	if (!bdev)
 		return NULL;
 
-	if (!partno && is_internal_disk(gd))
+	gd = bdev->bd_disk;
+	if (!bdev->bd_partno && is_internal_disk(gd)) {
+		/* keep the disk and module references, as get_gendisk() did */
+		bdput(bdev);
 		return gd;
+	}
 
-	put_disk_and_module(gd);
+	blkdev_put_no_open(bdev);
 	return NULL;
 }
 

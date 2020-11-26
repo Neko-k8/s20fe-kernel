@@ -2737,6 +2737,8 @@ int __register_blkdev(unsigned int major, const char *name,
 #define register_blkdev(major, name) \
 	__register_blkdev(major, name, NULL)
 extern void unregister_blkdev(unsigned int, const char *);
+extern struct block_device *bdev_alloc(struct gendisk *disk, u8 partno);
+extern void bdev_add(struct block_device *bdev, dev_t dev);
 extern struct block_device *I_BDEV(struct inode *inode);
 extern struct block_device *bdget_part(struct hd_struct *part);
 extern struct block_device *bdgrab(struct block_device *bdev);
@@ -2809,6 +2811,10 @@ extern int bd_prepare_to_claim(struct block_device *bdev,
 extern void bd_abort_claiming(struct block_device *bdev,
 			      struct block_device *whole, void *holder);
 extern void blkdev_put(struct block_device *bdev, fmode_t mode);
+
+/* just for blk-cgroup, don't use elsewhere */
+extern struct block_device *blkdev_get_no_open(dev_t dev);
+extern void blkdev_put_no_open(struct block_device *bdev);
 
 #ifdef CONFIG_SYSFS
 extern int bd_link_disk_holder(struct block_device *bdev, struct gendisk *disk);
