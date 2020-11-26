@@ -3400,8 +3400,6 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 		while ((part = disk_part_iter_next(&piter)))
 			delete_partition(part);
 		disk_part_iter_exit(&piter);
-
-		revalidate_disk_size(gd, true);
 		goto exit;
 	}
 	blkdev_put(bdev, FMODE_READ);
@@ -3533,7 +3531,7 @@ static void sd_probe_async(void *data, async_cookie_t cookie)
 			if (!strncmp(part->info->volname, "SUPER", 5) ||
 					!strncmp(part->info->volname, "super", 5)) {
 				sdp->host->ufs_system_start = part->start_sect;
-				sdp->host->ufs_system_end = (part->start_sect + part->nr_sects);
+				sdp->host->ufs_system_end = (part->start_sect + bdev_nr_sectors(part->bdev));
 				sdp->host->ufs_sys_log_en = true;
 				sd_printk(KERN_NOTICE, sdkp, "UFS data logging enabled\n");
 				sd_printk(KERN_NOTICE, sdkp, "UFS %s partition, from : %ld, to %ld\n",

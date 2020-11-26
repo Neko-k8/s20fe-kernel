@@ -2742,7 +2742,6 @@ extern void bdev_add(struct block_device *bdev, dev_t dev);
 extern struct block_device *I_BDEV(struct inode *inode);
 extern struct block_device *bdget_part(struct hd_struct *part);
 extern struct block_device *bdgrab(struct block_device *bdev);
-extern void bd_set_nr_sectors(struct block_device *bdev, sector_t sectors);
 extern void bd_forget(struct inode *inode);
 extern void bdput(struct block_device *);
 extern void invalidate_bdev(struct block_device *);
@@ -2882,7 +2881,6 @@ extern bool is_bad_inode(struct inode *);
 
 #ifdef CONFIG_BLOCK
 extern int revalidate_disk(struct gendisk *);
-extern void revalidate_disk_size(struct gendisk *disk, bool verbose);
 extern int check_disk_change(struct block_device *);
 extern bool bdev_check_media_change(struct block_device *bdev);
 extern int __invalidate_device(struct block_device *, bool);

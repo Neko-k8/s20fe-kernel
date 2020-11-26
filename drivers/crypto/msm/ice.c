@@ -1295,7 +1295,8 @@ int qcom_ice_config_start(struct request *req,
 	if (ice_fde_flag && req->part && req->part->info
 				&& req->part->info->volname[0]) {
 		if (!strcmp(req->part->info->volname, "userdata")) {
-			sec_end = req->part->start_sect + req->part->nr_sects -
+			sec_end = req->part->start_sect +
+				bdev_nr_sectors(req->part->bdev) -
 					QCOM_UD_FOOTER_SECS;
 			if ((req->__sector >= req->part->start_sect) &&
 				(req->__sector < sec_end)) {

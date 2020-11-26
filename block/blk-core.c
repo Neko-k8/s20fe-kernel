@@ -1100,7 +1100,7 @@ static inline int blk_partition_remap(struct bio *bio)
 	 * Include a test for the reset op code and perform the remap if needed.
 	 */
 	if (bio_sectors(bio) || bio_op(bio) == REQ_OP_ZONE_RESET) {
-		if (bio_check_eod(bio, part_nr_sects_read(p)))
+		if (bio_check_eod(bio, bdev_nr_sectors(p->bdev)))
 			goto out;
 		bio->bi_iter.bi_sector += p->start_sect;
 		trace_block_bio_remap(bio, part_devt(p),
