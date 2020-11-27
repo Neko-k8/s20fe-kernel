@@ -111,13 +111,14 @@ const char *bdevname(struct block_device *bdev, char *buf)
 }
 EXPORT_SYMBOL(bdevname);
 
-static void part_stat_read_all(struct hd_struct *part, struct disk_stats *stat)
+static void part_stat_read_all(struct block_device *part,
+		struct disk_stats *stat)
 {
 	int cpu;
 
 	memset(stat, 0, sizeof(struct disk_stats));
 	for_each_possible_cpu(cpu) {
-		struct disk_stats *ptr = per_cpu_ptr(part->bdev->bd_stats, cpu);
+		struct disk_stats *ptr = per_cpu_ptr(part->bd_stats, cpu);
 		int group;
 
 		for (group = 0; group < NR_STAT_GROUPS; group++) {
@@ -178,39 +179,6 @@ struct block_device *__disk_get_part(struct gendisk *disk, int partno)
 	if (unlikely(partno < 0 || partno >= ptbl->len))
 		return NULL;
 	return rcu_dereference(ptbl->part[partno]);
-}
-
-/**
- * disk_get_part - get partition
- * @disk: disk to look partition from
- * @partno: partition number
- *
- * Look for partition @partno from @disk.  If found, increment
- * reference count and return it.
- *
- * CONTEXT:
- * Don't care.
- *
- * RETURNS:
- * Pointer to the found partition on success, NULL if not found.
- */
-struct hd_struct *disk_get_part(struct gendisk *disk, int partno)
-{
-	struct block_device *bdev;
-	struct hd_struct *part;
-
-	rcu_read_lock();
-	bdev = __disk_get_part(disk, partno);
-	if (!bdev)
-		goto fail;
-	part = bdev->bd_part;
-	if (!kobject_get_unless_zero(&part_to_dev(part)->kobj))
-		goto fail;
-	rcu_read_unlock();
-	return part;
-fail:
-	rcu_read_unlock();
-	return NULL;
 }
 
 /**
@@ -832,7 +800,7 @@ void del_gendisk(struct gendisk *disk)
 	disk_part_iter_init(&piter, disk, DISK_PITER_INCL_EMPTY);
 	while ((part = disk_part_iter_next(&piter))) {
 		invalidate_partition(part);
-		delete_partition(part->bd_part);
+		delete_partition(part);
 	}
 	disk_part_iter_exit(&piter);
 
@@ -942,13 +910,13 @@ void blk_request_module(dev_t devt)
  */
 struct block_device *bdget_disk(struct gendisk *disk, int partno)
 {
-	struct hd_struct *part;
 	struct block_device *bdev = NULL;
 
-	part = disk_get_part(disk, partno);
-	if (part)
-		bdev = bdget_part(part);
-	disk_put_part(part);
+	rcu_read_lock();
+	bdev = __disk_get_part(disk, partno);
+	if (bdev && !bdgrab(bdev))
+		bdev = NULL;
+	rcu_read_unlock();
 
 	return bdev;
 }
@@ -1158,7 +1126,7 @@ static ssize_t disk_ios_show(struct device *dev,
 {
 	/* disk->accios is set to all zero in alloc_disk_node */
 	struct gendisk *disk = dev_to_disk(dev);
-	struct hd_struct *hd = dev_to_part(dev);
+	struct block_device *hd = dev_to_bdev(dev);
 	struct accumulated_io_stats *old = &(disk->accios);
 	struct accumulated_io_stats new;
 	unsigned long discard_ios;
@@ -1166,12 +1134,12 @@ static ssize_t disk_ios_show(struct device *dev,
 	long hours;
 	int ret;
 
-	new.ios[STAT_READ] = part_stat_read(hd->bdev, ios[STAT_READ]);
-	new.ios[STAT_WRITE] = part_stat_read(hd->bdev, ios[STAT_WRITE]);
-	new.ios[STAT_DISCARD] = part_stat_read(hd->bdev, ios[STAT_DISCARD]);
-	new.sectors[STAT_READ] = part_stat_read(hd->bdev, sectors[STAT_READ]);
-	new.sectors[STAT_WRITE] = part_stat_read(hd->bdev, sectors[STAT_WRITE]);
-	new.sectors[STAT_DISCARD] = part_stat_read(hd->bdev, sectors[STAT_DISCARD]);
+	new.ios[STAT_READ] = part_stat_read(hd, ios[STAT_READ]);
+	new.ios[STAT_WRITE] = part_stat_read(hd, ios[STAT_WRITE]);
+	new.ios[STAT_DISCARD] = part_stat_read(hd, ios[STAT_DISCARD]);
+	new.sectors[STAT_READ] = part_stat_read(hd, sectors[STAT_READ]);
+	new.sectors[STAT_WRITE] = part_stat_read(hd, sectors[STAT_WRITE]);
+	new.sectors[STAT_DISCARD] = part_stat_read(hd, sectors[STAT_DISCARD]);
 	new.iot = (unsigned long)(disk->queue->in_flight_time / USEC_PER_SEC);
 
 	discard_ios = UNSIGNED_DIFF(new.ios[STAT_DISCARD], old->ios[STAT_DISCARD]);
@@ -1259,7 +1227,7 @@ static ssize_t iobd_show(struct device *dev,
 			  char *buf)
 {
 	struct gendisk *disk = dev_to_disk(dev);
-	struct hd_struct *hd = dev_to_part(dev);
+	struct block_device *hd = dev_to_bdev(dev);
 	struct accumulated_io_stats *old = &(disk->accios);
 	struct accumulated_io_stats new;
 	int ret;
@@ -1270,7 +1238,7 @@ static ssize_t iobd_show(struct device *dev,
 
 	for (idx = 0; idx < 3; idx++) /* READ, WRITE and DISCARD */
 		for (sg = 0; sg < IO_SIZE_GROUP_MAX; sg++)
-			new.size_cnt[idx][sg] = part_stat_read(hd->bdev, size_cnt[idx][sg]);
+			new.size_cnt[idx][sg] = part_stat_read(hd, size_cnt[idx][sg]);
 
 	ret = sprintf(buf, "\"FTC0\":\"%lu\",\"FTC1\":\"%lu\","
 			   "\"FTC2\":\"%lu\",\"FTC3\":\"%lu\","
@@ -1399,28 +1367,26 @@ static ssize_t disk_ro_show(struct device *dev,
 ssize_t part_size_show(struct device *dev,
 		       struct device_attribute *attr, char *buf)
 {
-	struct hd_struct *p = dev_to_part(dev);
-
 	return sprintf(buf, "%llu\n",
-		       (unsigned long long)bdev_nr_sectors(p->bdev));
+		       (unsigned long long)bdev_nr_sectors(dev_to_bdev(dev)));
 }
 
 ssize_t part_stat_show(struct device *dev,
 		       struct device_attribute *attr, char *buf)
 {
-	struct hd_struct *p = dev_to_part(dev);
-	struct request_queue *q = part_to_disk(p)->queue;
+	struct block_device *bdev = dev_to_bdev(dev);
+	struct request_queue *q = bdev->bd_disk->queue;
 	struct disk_stats stat;
 	unsigned int inflight;
 
 	if (queue_is_mq(q))
-		inflight = blk_mq_in_flight(q, p->bdev);
+		inflight = blk_mq_in_flight(q, bdev);
 	else
-		inflight = part_in_flight(p->bdev);
+		inflight = part_in_flight(bdev);
 
 	if (inflight)
-		update_io_ticks(p->bdev, jiffies, true);
-	part_stat_read_all(p, &stat);
+		update_io_ticks(bdev, jiffies, true);
+	part_stat_read_all(bdev, &stat);
 	return sprintf(buf,
 		"%8lu %8lu %8llu %8u "
 		"%8lu %8lu %8llu %8u "
@@ -1454,14 +1420,14 @@ ssize_t part_stat_show(struct device *dev,
 ssize_t part_inflight_show(struct device *dev, struct device_attribute *attr,
 			   char *buf)
 {
-	struct hd_struct *p = dev_to_part(dev);
-	struct request_queue *q = part_to_disk(p)->queue;
+	struct block_device *bdev = dev_to_bdev(dev);
+	struct request_queue *q = bdev->bd_disk->queue;
 	unsigned int inflight[2];
 
 	if (queue_is_mq(q))
-		blk_mq_in_flight_rw(q, p->bdev, inflight);
+		blk_mq_in_flight_rw(q, bdev, inflight);
 	else
-		part_in_flight_rw(p->bdev, inflight);
+		part_in_flight_rw(bdev, inflight);
 
 	return sprintf(buf, "%8u %8u\n", inflight[0], inflight[1]);
 }
@@ -1512,20 +1478,17 @@ static DEVICE_ATTR(hiotime, 0660, hiotime_show, hiotime_store);
 ssize_t part_fail_show(struct device *dev,
 		       struct device_attribute *attr, char *buf)
 {
-	struct hd_struct *p = dev_to_part(dev);
-
-	return sprintf(buf, "%d\n", p->bdev->bd_make_it_fail);
+	return sprintf(buf, "%d\n", dev_to_bdev(dev)->bd_make_it_fail);
 }
 
 ssize_t part_fail_store(struct device *dev,
 			struct device_attribute *attr,
 			const char *buf, size_t count)
 {
-	struct hd_struct *p = dev_to_part(dev);
 	int i;
 
 	if (count > 0 && sscanf(buf, "%d", &i) > 0)
-		p->bdev->bd_make_it_fail = i;
+		dev_to_bdev(dev)->bd_make_it_fail = i;
 
 	return count;
 }
@@ -1775,7 +1738,7 @@ static int diskstats_show(struct seq_file *seqf, void *v)
 
 		if (inflight)
 			update_io_ticks(hd, jiffies, true);
-		part_stat_read_all(hd->bd_part, &stat);
+		part_stat_read_all(hd, &stat);
 		seq_printf(seqf, "%4d %7d %s "
 			   "%lu %lu %lu %u "
 			   "%lu %lu %lu %u "
@@ -1918,7 +1881,7 @@ dev_t blk_lookup_devt(const char *name, int partno)
 	class_dev_iter_init(&iter, &block_class, NULL, &disk_type);
 	while ((dev = class_dev_iter_next(&iter))) {
 		struct gendisk *disk = dev_to_disk(dev);
-		struct hd_struct *part;
+		struct block_device *part;
 
 		if (strcmp(dev_name(dev), name))
 			continue;
@@ -1931,13 +1894,12 @@ dev_t blk_lookup_devt(const char *name, int partno)
 				     MINOR(dev->devt) + partno);
 			break;
 		}
-		part = disk_get_part(disk, partno);
+		part = bdget_disk(disk, partno);
 		if (part) {
-			devt = part_devt(part);
-			disk_put_part(part);
+			devt = part->bd_dev;
+			bdput(part);
 			break;
 		}
-		disk_put_part(part);
 	}
 	class_dev_iter_exit(&iter);
 	return devt;

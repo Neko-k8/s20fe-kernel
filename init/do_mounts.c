@@ -75,11 +75,11 @@ struct uuidcmp {
  */
 static int match_dev_by_uuid(struct device *dev, const void *data)
 {
+	struct block_device *bdev = dev_to_bdev(dev);
 	const struct uuidcmp *cmp = data;
-	struct hd_struct *part = dev_to_part(dev);
 
-	if (!part->bdev->bd_meta_info ||
-	    strncasecmp(cmp->uuid, part->bdev->bd_meta_info->uuid, cmp->len))
+	if (!bdev->bd_meta_info ||
+	    strncasecmp(cmp->uuid, bdev->bd_meta_info->uuid, cmp->len))
 		return 0;
 	return 1;
 }
@@ -102,8 +102,7 @@ static dev_t devt_from_partuuid(const char *uuid_str)
 	dev_t res = 0;
 	struct uuidcmp cmp;
 	struct device *dev = NULL;
-	struct gendisk *disk;
-	struct hd_struct *part;
+	struct block_device *part;
 	int offset = 0;
 	bool clear_root_wait = false;
 	char *slash;
@@ -142,11 +141,11 @@ static dev_t devt_from_partuuid(const char *uuid_str)
 		goto no_offset;
 
 	res = 0;
-	disk = part_to_disk(dev_to_part(dev));
-	part = disk_get_part(disk, dev_to_part(dev)->bdev->bd_partno + offset);
+	part = bdget_disk(dev_to_disk(dev),
+			  dev_to_bdev(dev)->bd_partno + offset);
 	if (part) {
-		res = part_devt(part);
-		put_device(part_to_dev(part));
+		res = part->bd_dev;
+		bdput(part);
 	}
 
 no_offset:
@@ -171,11 +170,10 @@ done:
  */
 static int match_dev_by_label(struct device *dev, const void *data)
 {
+	struct block_device *bdev = dev_to_bdev(dev);
 	const char *label = data;
-	struct hd_struct *part = dev_to_part(dev);
 
-	if (!part->bdev->bd_meta_info ||
-	    strcmp(label, part->bdev->bd_meta_info->volname))
+	if (!bdev->bd_meta_info || strcmp(label, bdev->bd_meta_info->volname))
 		return 0;
 	return 1;
 }

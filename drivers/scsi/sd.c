@@ -3398,7 +3398,7 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 			"maybe no media, delete partition\n");
 		disk_part_iter_init(&piter, gd, DISK_PITER_INCL_EMPTY);
 		while ((part = disk_part_iter_next(&piter)))
-			delete_partition(part->bd_part);
+			delete_partition(part);
 		disk_part_iter_exit(&piter);
 		goto exit;
 	}
