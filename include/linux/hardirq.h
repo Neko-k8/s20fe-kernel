@@ -25,6 +25,15 @@ static __always_inline void rcu_irq_enter_check_tick(void)
 }
 
 /*
+ * Like __irq_enter() without time accounting, for irq_enter().
+ */
+#define __irq_enter_raw()				\
+	do {						\
+		preempt_count_add(HARDIRQ_OFFSET);	\
+		lockdep_hardirq_enter();		\
+	} while (0)
+
+/*
  * It is safe to do non-atomic ops on ->hardirq_context,
  * because NMI handlers may not preempt and the ops are
  * always balanced, so the interrupted value of ->hardirq_context
