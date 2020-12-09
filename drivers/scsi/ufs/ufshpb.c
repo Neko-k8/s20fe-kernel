@@ -2351,7 +2351,7 @@ static int ufshpb_execute_map_req_wait(struct ufshpb_lu *hpb,
 	if (ret)
 		return ret;
 
-	req = blk_get_request(q, REQ_OP_DRV_IN, BLK_MQ_REQ_PREEMPT);
+	req = blk_get_request(q, REQ_OP_DRV_IN, BLK_MQ_REQ_PM);
 	if (IS_ERR(req)) {
 		WARNING_MSG("cannot get request");
 		ret = -EIO;
@@ -2372,7 +2372,7 @@ static int ufshpb_execute_map_req_wait(struct ufshpb_lu *hpb,
 	blk_rq_append_bio(req, &bio); /* req->__data_len */
 	req->timeout = msecs_to_jiffies(30000);
 	req->cmd_flags |= REQ_OP_READ;
-	req->rq_flags |= RQF_QUIET | RQF_PREEMPT;
+	req->rq_flags |= RQF_QUIET;
 
 	/* 2. scsi_request setup */
 	rq = scsi_req(req);
