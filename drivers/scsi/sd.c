@@ -3745,7 +3745,6 @@ static int sd_probe(struct device *dev)
 static int sd_remove(struct device *dev)
 {
 	struct scsi_disk *sdkp;
-	dev_t devt;
 
 	sdkp = dev_get_drvdata(dev);
 
@@ -3756,8 +3755,6 @@ static int sd_remove(struct device *dev)
 		bdi_set_max_ratio(sdkp->disk->bdi, 100);
 	}
 #endif
-
-	devt = disk_devt(sdkp->disk);
 
 #ifdef CONFIG_USB_STORAGE_DETECT
 	sdkp->disk->media_present = 0;
