@@ -11992,6 +11992,8 @@ static int ufshcd_suspend(struct ufs_hba *hba, enum ufs_pm_op pm_op)
 		ufshcd_reset_tw(hba, true);
 #endif
 
+	flush_work(&hba->eeh_work);
+
 #ifdef CONFIG_QCOM_WB
 	if ((req_dev_pwr_mode != hba->curr_dev_pwr_mode) &&
 	    ((ufshcd_is_runtime_pm(pm_op) && (!hba->auto_bkops_enabled)
@@ -12009,7 +12011,6 @@ static int ufshcd_suspend(struct ufs_hba *hba, enum ufs_pm_op pm_op)
 			goto enable_gating;
 	}
 
-	flush_work(&hba->eeh_work);
 	ret = ufshcd_link_state_transition(hba, req_link_state, 1);
 	if (ret)
 		goto set_dev_active;
