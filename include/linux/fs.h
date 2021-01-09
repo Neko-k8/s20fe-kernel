@@ -2763,11 +2763,6 @@ static inline bool sb_is_blkdev_sb(struct super_block *sb)
 static inline void bd_forget(struct inode *inode) {}
 static inline int sync_blockdev(struct block_device *bdev) { return 0; }
 static inline void invalidate_bdev(struct block_device *bdev) {}
-static inline int truncate_bdev_range(struct block_device *bdev, fmode_t mode,
-				      loff_t lstart, loff_t lend)
-{
-	return 0;
-}
 
 static inline int freeze_bdev(struct block_device *bdev)
 {
