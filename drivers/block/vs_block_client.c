@@ -379,7 +379,7 @@ static int block_client_send_read_req(struct block_client *client,
 static blk_qc_t
 vs_block_client_make_request(struct bio *bio)
 {
-	struct vs_block_device *blkdev = bio->bi_disk->private_data;
+	struct vs_block_device *blkdev = bio->bi_bdev->bd_disk->private_data;
 	struct block_client *client;
 	int err = 0;
 

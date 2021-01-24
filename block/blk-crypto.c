@@ -95,7 +95,7 @@ int blk_crypto_submit_bio(struct bio **bio_ptr)
 		goto out;
 	}
 
-	q = bio->bi_disk->queue;
+	q = bio->bi_bdev->bd_disk->queue;
 
 	if (bc->bc_ksm) {
 		/* Key already programmed into device? */
@@ -117,7 +117,7 @@ int blk_crypto_submit_bio(struct bio **bio_ptr)
 			return 0;
 
 		pr_warn_once("Failed to acquire keyslot for %s (err=%d).  Falling back to crypto API.\n",
-			     bio->bi_disk->disk_name, err);
+			     bio->bi_bdev->bd_disk->disk_name, err);
 	}
 
 	/* Fallback to crypto API */

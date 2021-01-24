@@ -177,9 +177,9 @@ static inline void rq_qos_requeue(struct request_queue *q, struct request *rq)
 
 static inline void rq_qos_done_bio(struct bio *bio)
 {
-	if (bio->bi_disk && (bio_flagged(bio, BIO_QOS_THROTTLED) ||
+	if (bio->bi_bdev && (bio_flagged(bio, BIO_QOS_THROTTLED) ||
 			     bio_flagged(bio, BIO_QOS_MERGED))) {
-		struct request_queue *q = bio->bi_disk->queue;
+		struct request_queue *q = bio->bi_bdev->bd_disk->queue;
 		if (q->rq_qos)
 			__rq_qos_done_bio(q->rq_qos, bio);
 	}
