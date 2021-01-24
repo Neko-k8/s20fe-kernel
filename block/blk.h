@@ -344,7 +344,6 @@ void blk_queue_free_zone_bitmaps(struct request_queue *q);
 static inline void blk_queue_free_zone_bitmaps(struct request_queue *q) {}
 #endif
 
-struct block_device *disk_map_sector_rcu(struct gendisk *disk, sector_t sector);
 void update_io_ticks(struct block_device *part, unsigned long now, bool end);
 
 int blk_alloc_devt(struct block_device *part, dev_t *devt);
