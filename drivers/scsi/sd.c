@@ -3523,9 +3523,7 @@ static void sd_probe_async(void *data, async_cookie_t cookie)
 		sdp->host->ufs_sys_log_en = false;
 
 		for (i = 1; i < 30 ; i++) {
-			if (!gd->part_tbl)
-				break;
-			part = gd->part_tbl->part[i];
+			part = xa_load(&gd->part_tbl, i);
 			if (!part)
 				break;
 			if (!strncmp(part->bd_meta_info->volname, "SUPER", 5) ||
