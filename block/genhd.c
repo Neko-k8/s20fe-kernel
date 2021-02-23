@@ -79,7 +79,7 @@ bool set_capacity_and_notify(struct gendisk *disk, sector_t size)
 		return false;
 
 	pr_info("%s: detected capacity change from %lld to %lld\n",
-		disk->disk_name, (long long)size, (long long)capacity);
+		disk->disk_name, (long long)capacity, (long long)size);
 
 	/*
 	 * Historically we did not send a uevent for changes to/from an empty
