@@ -1680,7 +1680,7 @@ iomap_dio_bio_actor(struct inode *inode, loff_t pos, loff_t length,
 			iomap_dio_zero(dio, iomap, pos - pad, pad);
 	}
 
-	nr_pages = bio_iov_vecs_to_alloc(&iter, BIO_MAX_PAGES);
+	nr_pages = bio_iov_vecs_to_alloc(&iter, BIO_MAX_VECS);
 	do {
 		size_t n;
 		if (dio->error) {
@@ -1733,7 +1733,7 @@ iomap_dio_bio_actor(struct inode *inode, loff_t pos, loff_t length,
 		pos += n;
 		copied += n;
 
-		nr_pages = bio_iov_vecs_to_alloc(&iter, BIO_MAX_PAGES);
+		nr_pages = bio_iov_vecs_to_alloc(&iter, BIO_MAX_VECS);
 
 		atomic_inc(&dio->ref);
 
