@@ -21,6 +21,7 @@
 #include <linux/debug_locks.h>
 #include <linux/cleanup.h>
 
+struct ww_class;
 struct ww_acquire_ctx;
 
 /*
@@ -65,9 +66,6 @@ struct mutex {
 	struct lockdep_map	dep_map;
 #endif
 };
-
-struct ww_class;
-struct ww_acquire_ctx;
 
 struct ww_mutex {
 	struct mutex base;
