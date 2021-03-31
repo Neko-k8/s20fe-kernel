@@ -1507,7 +1507,7 @@ static int ufshpb_execute_map_req(struct ufshpb_lu *hpb,
 	req = map_req->req;
 
 	/* 1. request setup */
-	blk_rq_append_bio(req, &bio); /* req->__data_len is setted */
+	blk_rq_append_bio(req, bio); /* req->__data_len is setted */
 	req->end_io_data = (void *)map_req;
 
 	/* 2. scsi_request setup */
@@ -2369,7 +2369,7 @@ static int ufshpb_execute_map_req_wait(struct ufshpb_lu *hpb,
 		goto mem_free_out;
 
 	/* 1. request setup*/
-	blk_rq_append_bio(req, &bio); /* req->__data_len */
+	blk_rq_append_bio(req, bio); /* req->__data_len */
 	req->timeout = msecs_to_jiffies(30000);
 	req->cmd_flags |= REQ_OP_READ;
 	req->rq_flags |= RQF_QUIET;

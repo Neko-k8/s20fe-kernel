@@ -180,11 +180,8 @@ static struct bio *bounce_clone_bio(struct bio *bio_src, gfp_t gfp_mask)
 	 *    asking for trouble and would force extra work on
 	 *    __bio_clone_fast() anyways.
 	 */
-	if (blk_op_is_passthrough(bio_op(bio_src)))
-		bio = bio_kmalloc(gfp_mask, bio_segments(bio_src));
-	else
-		bio = bio_alloc_bioset(gfp_mask, bio_segments(bio_src),
-				       &bounce_bio_set);
+	bio = bio_alloc_bioset(gfp_mask, bio_segments(bio_src),
+			       &bounce_bio_set);
 	if (!bio)
 		return NULL;
 	bio->bi_bdev		= bio_src->bi_bdev;
@@ -246,8 +243,7 @@ void __blk_queue_bounce(struct request_queue *q, struct bio **bio_orig)
 	if (!bounce)
 		return;
 
-	if (!blk_op_is_passthrough(bio_op(*bio_orig)) &&
-	    sectors < bio_sectors(*bio_orig)) {
+	if (sectors < bio_sectors(*bio_orig)) {
 		bio = bio_split(*bio_orig, sectors, GFP_NOIO, &bounce_bio_split);
 		bio_chain(bio, *bio_orig);
 		submit_bio_noacct(*bio_orig);
