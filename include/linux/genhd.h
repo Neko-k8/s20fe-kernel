@@ -319,8 +319,7 @@ void blk_request_module(dev_t devt);
 
 int bdev_disk_changed(struct block_device *bdev, bool invalidate);
 int blk_add_partitions(struct gendisk *disk, struct block_device *bdev);
-int blk_drop_partitions(struct block_device *bdev);
-extern void delete_partition(struct block_device *);
+void blk_drop_partitions(struct gendisk *disk);
 extern void printk_all_partitions(void);
 
 extern struct gendisk *__alloc_disk_node(int minors, int node_id);
