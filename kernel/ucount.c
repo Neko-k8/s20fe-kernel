@@ -92,6 +92,7 @@ static struct ctl_table user_table[] = {
 	UCOUNT_ENTRY("max_fanotify_marks"),
 #endif
 	{ },
+	{ },
 	{ }
 };
 #endif /* CONFIG_SYSCTL */
