@@ -2435,7 +2435,7 @@ static int ufshpb_issue_unset_rt_all_req(struct ufshpb_lu *hpb)
 				msecs_to_jiffies(30000), 3, 0, 0, NULL);
 		if (ret) {
 			ERR_MSG("issue unset_rt_all_req failed. (%d)", retries);
-			if (driver_byte(ret) & DRIVER_SENSE)
+			if (ret > 0 && driver_byte(ret) == DRIVER_SENSE)
 				scsi_print_sense_hdr(sdev, NULL, &sshdr);
 		} else {
 			break;
