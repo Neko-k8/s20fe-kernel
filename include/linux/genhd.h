@@ -293,7 +293,6 @@ static inline sector_t get_capacity(struct gendisk *disk)
 }
 void set_capacity(struct gendisk *disk, sector_t size);
 
-extern struct rw_semaphore bdev_lookup_sem;
 
 extern dev_t blk_lookup_devt(const char *name, int partno);
 void blk_request_module(dev_t devt);
