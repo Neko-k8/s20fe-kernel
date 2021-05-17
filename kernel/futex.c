@@ -1840,14 +1840,12 @@ retry_private:
 				goto out_put_keys;
 		}
 
-		if (!(flags & FLAGS_SHARED)) {
-			cond_resched();
+		cond_resched();
+		if (!(flags & FLAGS_SHARED))
 			goto retry_private;
-		}
 
 		put_futex_key(&key2);
 		put_futex_key(&key1);
-		cond_resched();
 		goto retry;
 	}
 
