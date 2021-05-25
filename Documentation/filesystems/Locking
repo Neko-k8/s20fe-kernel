@@ -415,7 +415,7 @@ prototypes:
 	void (*swap_slot_free_notify) (struct block_device *, unsigned long);
 
 locking rules:
-			bd_mutex
+			open_mutex
 open:			yes
 release:		yes
 ioctl:			no
