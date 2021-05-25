@@ -299,6 +299,7 @@ static inline sector_t get_capacity(struct gendisk *disk)
 void set_capacity(struct gendisk *disk, sector_t size);
 
 
+dev_t part_devt(struct gendisk *disk, u8 partno);
 extern dev_t blk_lookup_devt(const char *name, int partno);
 void blk_request_module(dev_t devt);
 
