@@ -1864,20 +1864,16 @@ static int lo_compat_ioctl(struct block_device *bdev, fmode_t mode,
 
 static int lo_open(struct block_device *bdev, fmode_t mode)
 {
-	struct loop_device *lo;
+	struct loop_device *lo = bdev->bd_disk->private_data;
 	int err;
 
 	err = mutex_lock_killable(&loop_ctl_mutex);
 	if (err)
 		return err;
-	lo = bdev->bd_disk->private_data;
-	if (!lo) {
+	if (lo->lo_state == Lo_deleting)
 		err = -ENXIO;
-		goto out;
-	}
-
-	atomic_inc(&lo->lo_refcnt);
-out:
+	else
+		atomic_inc(&lo->lo_refcnt);
 	mutex_unlock(&loop_ctl_mutex);
 	return err;
 }
@@ -2248,10 +2244,17 @@ static long loop_control_ioctl(struct file *file, unsigned int cmd,
 			ret = -EBUSY;
 			break;
 		}
-		lo->lo_disk->private_data = NULL;
+		/* Mark this loop device no longer open()-able. */
+		lo->lo_state = Lo_deleting;
 		idr_remove(&loop_index_idr, lo->lo_number);
+		/*
+		 * del_gendisk() takes ->open_mutex, which lo_open() holds while
+		 * it waits for loop_ctl_mutex: drop it first.  The device can no
+		 * longer be looked up or opened at this point.
+		 */
+		mutex_unlock(&loop_ctl_mutex);
 		loop_remove(lo);
-		break;
+		return ret;
 	case LOOP_CTL_GET_FREE:
 		ret = loop_lookup(&lo, -1);
 		if (ret >= 0)
