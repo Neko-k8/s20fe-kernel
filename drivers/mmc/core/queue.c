@@ -419,9 +419,10 @@ static void mmc_setup_queue(struct mmc_queue *mq, struct mmc_card *card)
 		host->cqe_ops->cqe_crypto_update_queue(host, mq->queue);
 }
 
-static int mmc_mq_init_queue(struct mmc_queue *mq, int q_depth,
-			     const struct blk_mq_ops *mq_ops)
+static struct gendisk *mmc_mq_init_queue(struct mmc_queue *mq, int q_depth,
+					  const struct blk_mq_ops *mq_ops)
 {
+	struct gendisk *disk;
 	int ret;
 
 	memset(&mq->tag_set, 0, sizeof(mq->tag_set));
@@ -435,32 +436,26 @@ static int mmc_mq_init_queue(struct mmc_queue *mq, int q_depth,
 
 	ret = blk_mq_alloc_tag_set(&mq->tag_set);
 	if (ret)
-		return ret;
+		return ERR_PTR(ret);
 
-	mq->queue = blk_mq_init_queue(&mq->tag_set);
-	if (IS_ERR(mq->queue)) {
-		ret = PTR_ERR(mq->queue);
-		goto free_tag_set;
+	disk = blk_mq_alloc_disk(&mq->tag_set, mq);
+	if (IS_ERR(disk)) {
+		blk_mq_free_tag_set(&mq->tag_set);
+		return disk;
 	}
+	mq->queue = disk->queue;
 
-	mq->queue->queuedata = mq;
-
-	return 0;
-
-free_tag_set:
-	blk_mq_free_tag_set(&mq->tag_set);
-
-	return ret;
+	return disk;
 }
 
 /* Set queue depth to get a reasonable value for q->nr_requests */
 #define MMC_QUEUE_DEPTH 64
 
-static int mmc_mq_init(struct mmc_queue *mq, struct mmc_card *card)
+static struct gendisk *mmc_mq_init(struct mmc_queue *mq, struct mmc_card *card)
 {
 	struct mmc_host *host = card->host;
+	struct gendisk *disk;
 	int q_depth;
-	int ret;
 
 	/*
 	 * The queue depth for CQE must match the hardware because the request
@@ -471,9 +466,9 @@ static int mmc_mq_init(struct mmc_queue *mq, struct mmc_card *card)
 	else
 		q_depth = MMC_QUEUE_DEPTH;
 
-	ret = mmc_mq_init_queue(mq, q_depth, &mmc_mq_ops);
-	if (ret)
-		return ret;
+	disk = mmc_mq_init_queue(mq, q_depth, &mmc_mq_ops);
+	if (IS_ERR(disk))
+		return disk;
 
 	blk_queue_rq_timeout(mq->queue, 60 * HZ);
 
@@ -481,7 +476,7 @@ static int mmc_mq_init(struct mmc_queue *mq, struct mmc_card *card)
 
 	mmc_crypto_setup_queue(host, mq->queue);
 
-	return 0;
+	return disk;
 }
 
 /**
@@ -493,8 +488,8 @@ static int mmc_mq_init(struct mmc_queue *mq, struct mmc_card *card)
  *
  * Initialise a MMC card request queue.
  */
-int mmc_init_queue(struct mmc_queue *mq, struct mmc_card *card,
-		   spinlock_t *lock, const char *subname)
+struct gendisk *mmc_init_queue(struct mmc_queue *mq, struct mmc_card *card,
+			       spinlock_t *lock, const char *subname)
 {
 	struct mmc_host *host = card->host;
 
