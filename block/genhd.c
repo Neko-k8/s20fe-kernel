@@ -1300,6 +1300,9 @@ static struct attribute *disk_attrs[] = {
 	&dev_attr_diskios.attr,
 	&dev_attr_iobd.attr,
 	&dev_attr_hiotime.attr,
+	&dev_attr_events.attr,
+	&dev_attr_events_async.attr,
+	&dev_attr_events_poll_msecs.attr,
 #ifdef CONFIG_FAIL_MAKE_REQUEST
 	&dev_attr_fail.attr,
 #endif
