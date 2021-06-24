@@ -302,7 +302,7 @@ dev_t part_devt(struct gendisk *disk, u8 partno);
 extern dev_t blk_lookup_devt(const char *name, int partno);
 void blk_request_module(dev_t devt);
 
-int bdev_disk_changed(struct block_device *bdev, bool invalidate);
+int bdev_disk_changed(struct gendisk *disk, bool invalidate);
 void blk_drop_partitions(struct gendisk *disk);
 extern void printk_all_partitions(void);
 
