@@ -211,6 +211,7 @@ struct scsi_device {
 	unsigned rpm_autosuspend:1;	/* Enable runtime autosuspend at device
 					 * creation time */
 	unsigned no_vpd_size:1;		/* No VPD size reported in header */
+	unsigned ignore_media_change:1; /* Ignore MEDIA CHANGE on resume */
 	/* If non-zero, use timeout (in jiffies) for all commands */
 	unsigned int timeout_override;
 
