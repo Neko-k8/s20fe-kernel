@@ -199,6 +199,7 @@ struct gendisk {
 #endif
 	struct badblocks *bb;
 	struct lockdep_map lockdep_map;
+	u64 diskseq;
 
 	ANDROID_KABI_RESERVE(1);
 	ANDROID_KABI_RESERVE(2);
@@ -299,6 +300,7 @@ void set_capacity(struct gendisk *disk, sector_t size);
 
 
 dev_t part_devt(struct gendisk *disk, u8 partno);
+void inc_diskseq(struct gendisk *disk);
 extern dev_t blk_lookup_devt(const char *name, int partno);
 void blk_request_module(dev_t devt);
 
