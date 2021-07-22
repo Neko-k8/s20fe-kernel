@@ -2740,7 +2740,6 @@ extern struct block_device *bdev_alloc(struct gendisk *disk, u8 partno);
 extern void bdev_add(struct block_device *bdev, dev_t dev);
 extern struct block_device *I_BDEV(struct inode *inode);
 extern void bd_forget(struct inode *inode);
-extern void bdput(struct block_device *);
 extern void invalidate_bdev(struct block_device *);
 extern int truncate_bdev_range(struct block_device *bdev, fmode_t mode,
 			       loff_t lstart, loff_t lend);

@@ -86,8 +86,10 @@ static struct gendisk *find_disk(dev_t devno)
 
 	gd = bdev->bd_disk;
 	if (!bdev->bd_partno && is_internal_disk(gd)) {
-		/* keep the disk and module references, as get_gendisk() did */
-		bdput(bdev);
+		/*
+		 * Keep the disk device and module references taken by
+		 * blkdev_get_no_open(), as get_gendisk() did.
+		 */
 		return gd;
 	}
 
