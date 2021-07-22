@@ -438,7 +438,7 @@ static void register_disk(struct device *parent, struct gendisk *disk)
 	xa_for_each_start(&disk->part_tbl, idx, part, 1) {
 		if (!bdev_nr_sectors(part))
 			continue;
-		if (!bdgrab(part))
+		if (!kobject_get_unless_zero(&part->bd_device.kobj))
 			continue;
 		rcu_read_unlock();
 
@@ -451,7 +451,7 @@ static void register_disk(struct device *parent, struct gendisk *disk)
 			ST_LOG("<%s> KOBJ_ADD %d:%d", __func__, major,
 					first_minor + part->bd_partno);
 
-		bdput(part);
+		put_device(&part->bd_device);
 		rcu_read_lock();
 	}
 	rcu_read_unlock();

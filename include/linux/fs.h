@@ -2739,7 +2739,6 @@ extern void unregister_blkdev(unsigned int, const char *);
 extern struct block_device *bdev_alloc(struct gendisk *disk, u8 partno);
 extern void bdev_add(struct block_device *bdev, dev_t dev);
 extern struct block_device *I_BDEV(struct inode *inode);
-extern struct block_device *bdgrab(struct block_device *bdev);
 extern void bd_forget(struct inode *inode);
 extern void bdput(struct block_device *);
 extern void invalidate_bdev(struct block_device *);
