@@ -630,7 +630,9 @@ struct request_queue {
 
 	int			mq_freeze_depth;
 
+#if IS_ENABLED(CONFIG_BLK_DEV_BSG_COMMON)
 	struct bsg_class_device bsg_dev;
+#endif
 
 #ifdef CONFIG_BLK_DEV_THROTTLING
 	/* Throttle data */
