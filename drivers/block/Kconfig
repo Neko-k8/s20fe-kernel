@@ -90,7 +90,6 @@ config AMIGA_Z2RAM
 
 config CDROM
 	tristate
-	select BLK_SCSI_REQUEST
 
 config GDROM
 	tristate "SEGA Dreamcast GD-ROM drive"
