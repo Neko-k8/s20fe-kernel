@@ -902,7 +902,7 @@ static long ch_ioctl_compat(struct file * file,
 		return ch_gstatus(ch, ces32.ces_type, data);
 	}
 	default:
-		return scsi_compat_ioctl(ch->device, cmd, compat_ptr(arg));
+		return scsi_ioctl(ch->device, cmd, compat_ptr(arg));
 
 	}
 }
