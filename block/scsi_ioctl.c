@@ -802,6 +802,14 @@ int scsi_cmd_ioctl(struct request_queue *q, struct gendisk *bd_disk, fmode_t mod
 	if (!q)
 		return -ENXIO;
 
+	/*
+	 * Character devices reach this without a disk now.  The cdrom commands
+	 * never worked on them, so leave these to the low level driver.
+	 */
+	if (!bd_disk && (cmd == CDROM_SEND_PACKET || cmd == CDROMCLOSETRAY ||
+			 cmd == CDROMEJECT))
+		return -ENOTTY;
+
 	switch (cmd) {
 		/*
 		 * new sgv3 interface
