@@ -811,8 +811,6 @@ static int posix_cpu_timer_set(struct k_itimer *timer, int timer_flags,
 		 */
 		cpu_timer_fire(timer);
 	}
-
-	ret = 0;
  out:
 	if (old)
 		old->it_interval = ns_to_timespec64(old_incr);
