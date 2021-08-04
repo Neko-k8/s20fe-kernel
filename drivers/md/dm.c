@@ -2351,9 +2351,9 @@ static inline void dm_destroy_inline_encryption(struct request_queue *q)
  */
 int dm_setup_md_queue(struct mapped_device *md, struct dm_table *t)
 {
-	int r;
+	enum dm_queue_mode type = dm_table_get_type(t);
 	struct queue_limits limits;
-	enum dm_queue_mode type = dm_get_md_type(md);
+	int r;
 
 	switch (type) {
 	case DM_TYPE_REQUEST_BASED:
@@ -2391,6 +2391,7 @@ int dm_setup_md_queue(struct mapped_device *md, struct dm_table *t)
 	}
 
 	dm_table_set_restrictions(t, md->queue, &limits);
+	md->type = type;
 	blk_register_queue(md->disk);
 
 	return 0;
