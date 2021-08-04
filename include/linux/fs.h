@@ -2804,7 +2804,7 @@ extern void blkdev_put(struct block_device *bdev, fmode_t mode);
 extern struct block_device *blkdev_get_no_open(dev_t dev);
 extern void blkdev_put_no_open(struct block_device *bdev);
 
-#ifdef CONFIG_SYSFS
+#ifdef CONFIG_BLOCK_HOLDER_DEPRECATED
 extern int bd_link_disk_holder(struct block_device *bdev, struct gendisk *disk);
 extern void bd_unlink_disk_holder(struct block_device *bdev,
 				  struct gendisk *disk);
