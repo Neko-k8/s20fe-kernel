@@ -381,7 +381,7 @@ static int brd_alloc(int i)
 	sprintf(disk->disk_name, "ram%d", i);
 	set_capacity(disk, rd_size * 2);
 	blk_queue_max_hw_sectors(disk->queue, 1024);
-	disk->queue->backing_dev_info->capabilities |= BDI_CAP_SYNCHRONOUS_IO;
+	disk->bdi->capabilities |= BDI_CAP_SYNCHRONOUS_IO;
 
 	/*
 	 * This is so fdisk will align partitions on 4k, because of

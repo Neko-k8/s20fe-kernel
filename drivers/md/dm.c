@@ -1737,7 +1737,7 @@ static int dm_any_congested(void *congested_data, int bdi_bits)
 			 * With request-based DM we only need to check the
 			 * top-level queue for congestion.
 			 */
-			struct backing_dev_info *bdi = md->queue->backing_dev_info;
+			struct backing_dev_info *bdi = md->disk->bdi;
 			r = bdi->wb.congested & bdi_bits;
 		} else {
 			map = dm_get_live_table_fast(md);
@@ -1807,8 +1807,8 @@ static void dm_wq_work(struct work_struct *work);
 
 static void dm_init_congested_fn(struct mapped_device *md)
 {
-	md->queue->backing_dev_info->congested_data = md;
-	md->queue->backing_dev_info->congested_fn = dm_any_congested;
+	md->disk->bdi->congested_data = md;
+	md->disk->bdi->congested_fn = dm_any_congested;
 }
 
 static void dm_init_normal_md_queue(struct mapped_device *md)

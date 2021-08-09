@@ -28,6 +28,7 @@
 #include <linux/hdreg.h>
 #include <linux/kdev_t.h>
 #include <linux/blkdev.h>
+#include <linux/backing-dev.h>
 #include <linux/cdev.h>
 #include <linux/mutex.h>
 #include <linux/scatterlist.h>
@@ -2856,6 +2857,21 @@ static struct mmc_blk_data *mmc_blk_alloc_req(struct mmc_card *card,
 	md->disk->private_data = md;
 	md->disk->queue = md->queue.queue;
 	md->parent = parent;
+
+	if (mmc_card_sd(card)) {
+#ifdef CONFIG_LARGE_DIRTY_BUFFER
+		/* apply more throttle on external sdcard */
+		md->disk->bdi->capabilities |= BDI_CAP_STRICTLIMIT;
+		bdi_set_min_ratio(md->disk->bdi, 30);
+		bdi_set_max_ratio(md->disk->bdi, 60);
+#endif
+		pr_info("Parameters for external-sdcard: min/max_ratio: %u/%u "
+			"strictlimit: on nr_requests: %lu read_ahead_kb: %lu\n",
+			md->disk->bdi->min_ratio,
+			md->disk->bdi->max_ratio,
+			md->queue.queue->nr_requests,
+			md->disk->bdi->ra_pages * 4);
+	}
 	set_disk_ro(md->disk, md->read_only || default_ro);
 	md->disk->flags = GENHD_FL_EXT_DEVT;
 	if (area_type & (MMC_BLK_DATA_AREA_RPMB | MMC_BLK_DATA_AREA_BOOT))

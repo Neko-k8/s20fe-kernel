@@ -613,7 +613,7 @@ static void reset_bdev(struct zram *zram)
 	zram->backing_dev = NULL;
 	zram->old_block_size = 0;
 	zram->bdev = NULL;
-	zram->disk->queue->backing_dev_info->capabilities |=
+	zram->disk->bdi->capabilities |=
 				BDI_CAP_SYNCHRONOUS_IO;
 	kvfree(zram->bitmap);
 	zram->bitmap = NULL;
@@ -748,7 +748,7 @@ static ssize_t backing_dev_store(struct device *dev,
 	 * freely but in fact, IO is going on so finally could cause
 	 * use-after-free when the IO is really done.
 	 */
-	zram->disk->queue->backing_dev_info->capabilities &=
+	zram->disk->bdi->capabilities &=
 			~BDI_CAP_SYNCHRONOUS_IO;
 	up_write(&zram->init_lock);
 
@@ -3794,7 +3794,7 @@ static int zram_add(void)
 	if (ZRAM_LOGICAL_BLOCK_SIZE == PAGE_SIZE)
 		blk_queue_max_write_zeroes_sectors(zram->disk->queue, UINT_MAX);
 
-	zram->disk->queue->backing_dev_info->capabilities |=
+	zram->disk->bdi->capabilities |=
 			BDI_CAP_SYNCHRONOUS_IO;
 	blk_queue_flag_set(QUEUE_FLAG_STABLE_WRITES, zram->disk->queue);
 	disk_to_dev(zram->disk)->groups = zram_disk_attr_groups;
