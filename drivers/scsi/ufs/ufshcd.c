@@ -97,7 +97,7 @@ static void ufshcd_update_error_stats(struct ufs_hba *hba, int type)
 static void ufshcd_update_tag_stats(struct ufs_hba *hba, int tag)
 {
 	struct request *rq =
-		hba->lrb[tag].cmd ? hba->lrb[tag].cmd->request : NULL;
+		hba->lrb[tag].cmd ? scsi_cmd_to_rq(hba->lrb[tag].cmd) : NULL;
 	u64 **tag_stats = hba->ufs_stats.tag_stats;
 	int rq_type;
 
@@ -117,7 +117,7 @@ static void ufshcd_update_tag_stats(struct ufs_hba *hba, int tag)
 static void ufshcd_update_tag_stats_completion(struct ufs_hba *hba,
 		struct scsi_cmnd *cmd)
 {
-	struct request *rq = cmd ? cmd->request : NULL;
+	struct request *rq = cmd ? scsi_cmd_to_rq(cmd) : NULL;
 
 	if (rq)
 		hba->ufs_stats.q_depth--;
@@ -126,7 +126,7 @@ static void ufshcd_update_tag_stats_completion(struct ufs_hba *hba,
 static void update_req_stats(struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
 {
 	int rq_type;
-	struct request *rq = lrbp->cmd ? lrbp->cmd->request : NULL;
+	struct request *rq = lrbp->cmd ? scsi_cmd_to_rq(lrbp->cmd) : NULL;
 	s64 delta = ktime_us_delta(lrbp->compl_time_stamp,
 		lrbp->issue_time_stamp);
 
@@ -1365,8 +1365,8 @@ static inline void ufshcd_cond_add_cmd_trace(struct ufs_hba *hba,
 			 * Currently we only fully trace read(10) and write(10)
 			 * commands
 			 */
-			if (cmd->request && cmd->request->bio)
-				lba = cmd->request->bio->bi_iter.bi_sector;
+			if (scsi_cmd_to_rq(cmd)->bio)
+				lba = scsi_cmd_to_rq(cmd)->bio->bi_iter.bi_sector;
 			transfer_len = be32_to_cpu(
 				lrbp->ucd_req_ptr->sc.exp_data_transfer_len);
 		}
@@ -3902,12 +3902,12 @@ static int ufshcd_map_sg(struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
 
 	cmd = lrbp->cmd;
 #if defined(CONFIG_UFS_DATA_LOG)
-	if (cmd->request && hba->host->ufs_sys_log_en){
+	if (hba->host->ufs_sys_log_en){
 		/*condition of data log*/
 		/*read request of system area for debugging dm verity issue*/
-		if (rq_data_dir(cmd->request) == READ &&
-				cmd->request->__sector >= hba->host->ufs_system_start &&
-				cmd->request->__sector < hba->host->ufs_system_end) {
+		if (rq_data_dir(scsi_cmd_to_rq(cmd)) == READ &&
+				scsi_cmd_to_rq(cmd)->__sector >= hba->host->ufs_system_start &&
+				scsi_cmd_to_rq(cmd)->__sector < hba->host->ufs_system_end) {
 
 			for (id = 0; id < UFS_DATA_LOG_MAX; id++){
 				dump_index = atomic_inc_return(&hba->log_count) & (UFS_DATA_LOG_MAX - 1);
@@ -3916,14 +3916,14 @@ static int ufshcd_map_sg(struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
 			}
 
 			if (id == UFS_DATA_LOG_MAX)
-				queuing_req[cmd->request->tag] = UFS_DATA_LOG_MAX - 1;
+				queuing_req[scsi_cmd_to_rq(cmd)->tag] = UFS_DATA_LOG_MAX - 1;
 			else
-				queuing_req[cmd->request->tag] = dump_index;
+				queuing_req[scsi_cmd_to_rq(cmd)->tag] = dump_index;
 
 			ufs_data_log[dump_index].done = 0xA;
 			ufs_data_log[dump_index].start_time = cpu_clock(cpu);
 			ufs_data_log[dump_index].end_time = 0;
-			ufs_data_log[dump_index].sector = cmd->request->__sector;
+			ufs_data_log[dump_index].sector = scsi_cmd_to_rq(cmd)->__sector;
 
 #if defined(CONFIG_UFS_DATA_LOG_MAGIC_CODE)
 			sg_segments = scsi_sg_count(cmd);
@@ -4018,15 +4018,15 @@ static void ufshcd_disable_intr(struct ufs_hba *hba, u32 intrs)
 /* IOPP-upiu_flags-v1.2.k5.4 */
 static void set_customized_upiu_flags(struct ufshcd_lrb *lrbp, u32 *upiu_flags)
 {
-	if (!lrbp->cmd || !lrbp->cmd->request)
+	if (!lrbp->cmd)
 		return;
 
-	switch (req_op(lrbp->cmd->request)) {
+	switch (req_op(scsi_cmd_to_rq(lrbp->cmd))) {
 	case REQ_OP_READ:
 		*upiu_flags |= UPIU_CMD_PRIO_HIGH;
 		break;
 	case REQ_OP_WRITE:
-		if (lrbp->cmd->request->cmd_flags & REQ_SYNC)
+		if (scsi_cmd_to_rq(lrbp->cmd)->cmd_flags & REQ_SYNC)
 			*upiu_flags |= UPIU_CMD_PRIO_HIGH;
 		break;
 	case REQ_OP_FLUSH:
@@ -4358,14 +4358,14 @@ static int ufshcd_queuecommand(struct Scsi_Host *host, struct scsi_cmnd *cmd)
 
 	hba = shost_priv(host);
 
-	if (!cmd || !cmd->request || !hba)
+	if (!cmd || !hba)
 		return -EINVAL;
 
-	tag = cmd->request->tag;
+	tag = scsi_cmd_to_rq(cmd)->tag;
 	if (!ufshcd_valid_tag(hba, tag)) {
 		dev_err(hba->dev,
 			"%s: invalid command tag %d: cmd=0x%pK, cmd->request=0x%pK\n",
-			__func__, tag, cmd, cmd->request);
+			__func__, tag, cmd, scsi_cmd_to_rq(cmd));
 		BUG_ON(1);
 	}
 
@@ -4480,7 +4480,7 @@ static int ufshcd_queuecommand(struct Scsi_Host *host, struct scsi_cmnd *cmd)
 send_orig_cmd:
 #endif
 	/* Vote PM QoS for the request */
-	ufshcd_vops_pm_qos_req_start(hba, cmd->request);
+	ufshcd_vops_pm_qos_req_start(hba, scsi_cmd_to_rq(cmd));
 
 	WARN_ON(hba->clk_gating.state != CLKS_ON);
 
@@ -4513,7 +4513,7 @@ send_orig_cmd:
 		lrbp->cmd = NULL;
 		clear_bit_unlock(tag, &hba->lrb_in_use);
 		ufshcd_release_all(hba);
-		ufshcd_vops_pm_qos_req_end(hba, cmd->request, true);
+		ufshcd_vops_pm_qos_req_end(hba, scsi_cmd_to_rq(cmd), true);
 		goto out;
 	}
 
@@ -4522,7 +4522,7 @@ send_orig_cmd:
 		lrbp->cmd = NULL;
 		clear_bit_unlock(tag, &hba->lrb_in_use);
 		ufshcd_release_all(hba);
-		ufshcd_vops_pm_qos_req_end(hba, cmd->request, true);
+		ufshcd_vops_pm_qos_req_end(hba, scsi_cmd_to_rq(cmd), true);
 		goto out;
 	}
 
@@ -4549,7 +4549,7 @@ send_orig_cmd:
 		lrbp->cmd = NULL;
 		clear_bit_unlock(tag, &hba->lrb_in_use);
 		ufshcd_release_all(hba);
-		ufshcd_vops_pm_qos_req_end(hba, cmd->request, true);
+		ufshcd_vops_pm_qos_req_end(hba, scsi_cmd_to_rq(cmd), true);
 		dev_err(hba->dev, "%s: failed sending command, %d\n",
 							__func__, err);
 		err = DID_ERROR;
@@ -4566,8 +4566,8 @@ out:
 		add_lrbp->cmd = NULL;
 		clear_bit_unlock(add_tag, &hba->lrb_in_use);
                 ufshcd_release_all(hba);
-		ufshcd_vops_pm_qos_req_end(hba, pre_cmd->request, true);
-		ufsf_hpb_end_pre_req(&hba->ufsf, pre_cmd->request);
+		ufshcd_vops_pm_qos_req_end(hba, scsi_cmd_to_rq(pre_cmd), true);
+		ufsf_hpb_end_pre_req(&hba->ufsf, scsi_cmd_to_rq(pre_cmd));
 	}
 #endif
 	if (has_read_lock)
@@ -7681,7 +7681,7 @@ static void __ufshcd_transfer_req_compl(struct ufs_hba *hba,
 			scsi_dma_unmap(cmd);
 
 #ifdef CONFIG_BLK_TURBO_WRITE
-			if (ufshcd_is_tw_on(hba) && (rq_data_dir(cmd->request) == WRITE)) {
+			if (ufshcd_is_tw_on(hba) && (rq_data_dir(scsi_cmd_to_rq(cmd)) == WRITE)) {
 				int transfer_len = 0;
 				transfer_len = be32_to_cpu(lrbp->ucd_req_ptr->sc.exp_data_transfer_len);
 				SEC_ufs_update_tw_info(hba, transfer_len);
@@ -7695,13 +7695,13 @@ static void __ufshcd_transfer_req_compl(struct ufs_hba *hba,
 			}
 #endif
 #if defined(CONFIG_UFS_DATA_LOG)
-			if (cmd->request && hba->host->ufs_sys_log_en){
+			if (hba->host->ufs_sys_log_en){
 				/*condition of data log*/
-				if (rq_data_dir(cmd->request) == READ &&
-						cmd->request->__sector >= hba->host->ufs_system_start &&
-						cmd->request->__sector < hba->host->ufs_system_end) {
-					dump_index = queuing_req[cmd->request->tag];
-					queuing_req[cmd->request->tag] = 0;
+				if (rq_data_dir(scsi_cmd_to_rq(cmd)) == READ &&
+						scsi_cmd_to_rq(cmd)->__sector >= hba->host->ufs_system_start &&
+						scsi_cmd_to_rq(cmd)->__sector < hba->host->ufs_system_end) {
+					dump_index = queuing_req[scsi_cmd_to_rq(cmd)->tag];
+					queuing_req[scsi_cmd_to_rq(cmd)->tag] = 0;
 					ufs_data_log[dump_index].end_time = cpu_clock(cpu);
 					sg_segments = scsi_sg_count(cmd);
 					ufs_data_log[dump_index].segments_cnt = sg_segments;
@@ -7735,15 +7735,13 @@ static void __ufshcd_transfer_req_compl(struct ufs_hba *hba,
 			/* Mark completed command as NULL in LRB */
 			lrbp->cmd = NULL;
 			hba->ufs_stats.clk_rel.ctx = XFR_REQ_COMPL;
-			if (cmd->request) {
-				/*
-				 * As we are accessing the "request" structure,
-				 * this must be called before calling
-				 * ->scsi_done() callback.
-				 */
-				ufshcd_vops_pm_qos_req_end(hba, cmd->request,
-					false);
-			}
+			/*
+			 * As we are accessing the "request" structure,
+			 * this must be called before calling
+			 * ->scsi_done() callback.
+			 */
+			ufshcd_vops_pm_qos_req_end(hba, scsi_cmd_to_rq(cmd),
+				false);
 
 			clear_bit_unlock(index, &hba->lrb_in_use);
 			/*
@@ -7812,15 +7810,13 @@ void ufshcd_abort_outstanding_transfer_requests(struct ufs_hba *hba, int result)
 			update_req_stats(hba, lrbp);
 			/* Mark completed command as NULL in LRB */
 			lrbp->cmd = NULL;
-			if (cmd->request) {
-				/*
-				 * As we are accessing the "request" structure,
-				 * this must be called before calling
-				 * ->scsi_done() callback.
-				 */
-				ufshcd_vops_pm_qos_req_end(hba, cmd->request,
-					true);
-			}
+			/*
+			 * As we are accessing the "request" structure,
+			 * this must be called before calling
+			 * ->scsi_done() callback.
+			 */
+			ufshcd_vops_pm_qos_req_end(hba, scsi_cmd_to_rq(cmd),
+				true);
 			clear_bit_unlock(index, &hba->lrb_in_use);
 
 			/*
@@ -9240,11 +9236,11 @@ static int ufshcd_abort(struct scsi_cmnd *cmd)
 
 	host = cmd->device->host;
 	hba = shost_priv(host);
-	tag = cmd->request->tag;
+	tag = scsi_cmd_to_rq(cmd)->tag;
 	if (!ufshcd_valid_tag(hba, tag)) {
 		dev_err(hba->dev,
 			"%s: invalid command tag %d: cmd=0x%pK, cmd->request=0x%pK\n",
-			__func__, tag, cmd, cmd->request);
+			__func__, tag, cmd, scsi_cmd_to_rq(cmd));
 		BUG_ON(1);
 	}
 
@@ -9257,8 +9253,8 @@ static int ufshcd_abort(struct scsi_cmnd *cmd)
 			(cmd->cmnd[8] << 0);
 		sector_t lba_bi_sector = 0;
 
-		if (cmd->request->bio)
-			lba_bi_sector = cmd->request->bio->bi_iter.bi_sector;
+		if (scsi_cmd_to_rq(cmd)->bio)
+			lba_bi_sector = scsi_cmd_to_rq(cmd)->bio->bi_iter.bi_sector;
 
 		dev_err(hba->dev, "%s: tag:%d, cmd:0x%x, "
 				"lba:0x%08lx(0x%llx), sct:0x%04x, retries %d\n",
@@ -9276,7 +9272,7 @@ static int ufshcd_abort(struct scsi_cmnd *cmd)
 	if (!ufshcd_valid_tag(hba, tag)) {
 		dev_err(hba->dev,
 			"%s: invalid command tag %d: cmd=0x%pK, cmd->request=0x%pK\n",
-			__func__, tag, cmd, cmd->request);
+			__func__, tag, cmd, scsi_cmd_to_rq(cmd));
 		BUG_ON(1);
 	}
 
