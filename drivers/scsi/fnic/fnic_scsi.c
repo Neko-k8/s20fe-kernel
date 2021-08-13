@@ -2293,7 +2293,6 @@ fnic_scsi_host_start_tag(struct fnic *fnic, struct scsi_cmnd *sc)
 
 	bqt->tag_index[tag] = scsi_cmd_to_rq(sc);
 	scsi_cmd_to_rq(sc)->tag = tag;
-	sc->tag = tag;
 	if (!scsi_cmd_to_rq(sc)->special)
 		scsi_cmd_to_rq(sc)->special = sc;
 
