@@ -523,9 +523,9 @@ void mmc_cleanup_queue(struct mmc_queue *mq)
 
 #ifdef CONFIG_LARGE_DIRTY_BUFFER
 	/* Restore bdi min/max ratio before device removal */
-	if (queue_has_disk(q)) {
-		bdi_set_min_ratio(queue_to_disk(q)->bdi, 0);
-		bdi_set_max_ratio(queue_to_disk(q)->bdi, 100);
+	if (q->disk) {
+		bdi_set_min_ratio(q->disk->bdi, 0);
+		bdi_set_max_ratio(q->disk->bdi, 100);
 	}
 #endif
 
