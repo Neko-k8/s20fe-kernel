@@ -247,10 +247,10 @@ static inline dev_t disk_devt(struct gendisk *disk)
 void disk_uevent(struct gendisk *disk, enum kobject_action action);
 
 /* block/genhd.c */
-extern void device_add_disk(struct device *parent, struct gendisk *disk);
-static inline void add_disk(struct gendisk *disk)
+extern int device_add_disk(struct device *parent, struct gendisk *disk);
+static inline int add_disk(struct gendisk *disk)
 {
-	device_add_disk(NULL, disk);
+	return device_add_disk(NULL, disk);
 }
 extern void del_gendisk(struct gendisk *gp);
 
