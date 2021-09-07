@@ -20,7 +20,7 @@ struct shrink_control;
 struct fs_context;
 
 /*
- * block_dev.c
+ * block/bdev.c
  */
 #ifdef CONFIG_BLOCK
 extern void __init bdev_cache_init(void);
