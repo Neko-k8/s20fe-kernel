@@ -3881,9 +3881,11 @@ static void sd_shutdown(struct device *dev)
 		/*
 		 * Mark the queue dying (starts a freeze, so new I/O is
 		 * refused) without waiting: after Stop Unit in-flight
-		 * requests may never complete.
+		 * requests may never complete.  Both bio submission (GD_DEAD)
+		 * and passthrough requests (QUEUE_FLAG_DYING) fail from here on.
 		 */
-		blk_set_queue_dying(q);
+		blk_queue_flag_set(QUEUE_FLAG_DYING, q);
+		blk_mark_disk_dead(sdkp->disk);
 	}
 }
 
