@@ -2001,6 +2001,12 @@ static inline void bio_end_io_acct(struct bio *bio, unsigned long start_time)
 {
 	return bio_end_io_acct_remapped(bio, start_time, bio->bi_bdev);
 }
+
+void bdev_statx_dioalign(struct inode *inode, struct kstat *stat);
+#else /* CONFIG_BLOCK */
+static inline void bdev_statx_dioalign(struct inode *inode, struct kstat *stat)
+{
+}
 #endif /* CONFIG_BLOCK */
 
 #endif
