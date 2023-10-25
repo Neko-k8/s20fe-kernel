@@ -99,6 +99,8 @@ extern void __mnt_drop_write_file(struct file *);
 
 int path_umount(struct path *path, int flags);
 
+int show_path(struct seq_file *m, struct dentry *root);
+
 /*
  * fs_struct.c
  */
