@@ -1991,12 +1991,7 @@ int fuse_getattr_backing(struct fuse_bpf_args *fa,
 	if (!stat)
 		stat = &tmp;
 
-	/*
-	 * AT_GETATTR_NOSEC is only for the vfs_getattr_nosec() -> ->getattr()
-	 * hop; vfs_getattr() rejects it.  Keep checking the backing file.
-	 */
-	err = vfs_getattr(backing_path, stat, request_mask,
-			  flags & ~AT_GETATTR_NOSEC);
+	err = vfs_getattr(backing_path, stat, request_mask, flags);
 
 	if (!err)
 		fuse_stat_to_attr(get_fuse_conn(entry->d_inode),

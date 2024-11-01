@@ -158,7 +158,7 @@ int ovl_getattr(const struct path *path, struct kstat *stat,
 
 	type = ovl_path_real(dentry, &realpath);
 	old_cred = ovl_override_creds(dentry->d_sb);
-	err = ovl_do_getattr(&realpath, stat, request_mask, flags);
+	err = vfs_getattr_nosec(&realpath, stat, request_mask, flags);
 	if (err)
 		goto out;
 
@@ -180,8 +180,8 @@ int ovl_getattr(const struct path *path, struct kstat *stat,
 					(!is_dir ? STATX_NLINK : 0);
 
 			ovl_path_lower(dentry, &realpath);
-			err = ovl_do_getattr(&realpath, &lowerstat, lowermask,
-					     flags);
+			err = vfs_getattr_nosec(&realpath, &lowerstat, lowermask,
+						flags);
 			if (err)
 				goto out;
 
@@ -236,8 +236,8 @@ int ovl_getattr(const struct path *path, struct kstat *stat,
 			u32 lowermask = STATX_BLOCKS;
 
 			ovl_path_lowerdata(dentry, &realpath);
-			err = ovl_do_getattr(&realpath, &lowerdatastat,
-					     lowermask, flags);
+			err = vfs_getattr_nosec(&realpath, &lowerdatastat,
+						lowermask, flags);
 			if (err)
 				goto out;
 			stat->blocks = lowerdatastat.blocks;
