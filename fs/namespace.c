@@ -2759,6 +2759,8 @@ int finish_automount(struct vfsmount *m, struct path *path)
 	struct dentry *dentry = path->dentry;
 	struct mountpoint *mp;
 	struct mount *mnt;
+	unsigned seq;
+	bool no_child;
 	int err;
 
 	if (!m)
@@ -2789,13 +2791,19 @@ int finish_automount(struct vfsmount *m, struct path *path)
 		err = -ENOENT;
 		goto discard_locked;
 	}
+	seq = read_seqbegin(&mount_lock);
 	rcu_read_lock();
-	if (unlikely(__lookup_mnt(path->mnt, dentry))) {
-		rcu_read_unlock();
+	no_child = !__lookup_mnt(path->mnt, dentry);
+	rcu_read_unlock();
+	if (need_seqretry(&mount_lock, seq)) {
+		read_seqlock_excl(&mount_lock);
+		no_child = !__lookup_mnt(path->mnt, dentry);
+		read_sequnlock_excl(&mount_lock);
+	}
+	if (unlikely(!no_child)) {
 		err = 0;
 		goto discard_locked;
 	}
-	rcu_read_unlock();
 	mp = get_mountpoint(dentry);
 	if (IS_ERR(mp)) {
 		err = PTR_ERR(mp);
