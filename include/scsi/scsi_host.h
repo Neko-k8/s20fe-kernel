@@ -717,6 +717,9 @@ struct Scsi_Host {
 	 */
 	struct device *dma_dev;
 
+	/* Used for an rcu-synchronizing eh wakeup */
+	struct work_struct eh_work;
+
 	unsigned int  by_ufs;
 #ifdef CONFIG_USB_STORAGE_DETECT
 	unsigned int  by_usb;
