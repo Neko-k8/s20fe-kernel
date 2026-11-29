@@ -129,17 +129,11 @@ void rust_binder_freecess_cfb_report(int uid, const char *reason)
 	cfb_report(uid, reason);
 }
 
-#if !IS_ENABLED(CONFIG_ANDROID_BINDER_IPC)
-/*
- * Without the C driver, Rust Binder provides the entry point freecess_pkg.c
- * calls. With the C driver built in, binder.c defines it and forwards to
- * Rust when Rust Binder is the active implementation.
- */
+/* Rust Binder provides the entry point freecess_pkg.c calls. */
 void binders_in_transcation(int uid)
 {
 	rust_binders_in_transcation(uid);
 }
-#endif
 #endif /* CONFIG_SAMSUNG_FREECESS */
 
 /*

@@ -353,27 +353,6 @@ impl kernel::Module for BinderModule {
         // currently safe to write.
         unsafe { bindings::RUST_BINDER_LAYOUT = RUST_BINDER_LAYOUT };
 
-        // 4.19: both drivers are built in. The C driver's binder_init() freezes the selection
-        // (binder.impl= / CONFIG_ANDROID_BINDER_IPC_DEFAULT_RUST) and registers nothing when Rust
-        // is selected, so there is no C driver to unload (ACK's unload_binder() and
-        // binder_remove_trace_events() are not used), and the Rust trace events have their own
-        // names. If Rust is not selected, stay completely unregistered: no binderfs, no
-        // shrinker, no netlink family.
-        //
-        // SAFETY: `binder_use_rust` is a plain C int that is only written while the kernel
-        // command line is parsed and by binder_init(), both before this initcall runs; nothing
-        // writes it concurrently with this read.
-        #[cfg(CONFIG_ANDROID_BINDER_IPC)]
-        unsafe {
-            extern "C" {
-                static binder_use_rust: kernel::ffi::c_int;
-            }
-
-            if binder_use_rust == 0 {
-                return Ok(Self { _netlink: None });
-            }
-        }
-
         pr_warn!("Loaded Rust Binder.");
 
         crate::transaction::TRANSACTION_LOG.init()?;
