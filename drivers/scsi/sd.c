@@ -3403,8 +3403,7 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 			delete_partition(part);
 		disk_part_iter_exit(&piter);
 
-		check_disk_size_change(gd, bdev, true);
-		bdev->bd_invalidated = 0;
+		revalidate_disk_size(gd, true);
 		goto exit;
 	}
 	blkdev_put(bdev, FMODE_READ);
