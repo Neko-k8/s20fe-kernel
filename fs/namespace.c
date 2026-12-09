@@ -28,6 +28,7 @@
 #include <linux/sched/task.h>
 #include <linux/fs_context.h>
 #include <linux/fslog.h>
+#include <linux/blk_types.h>
 
 #include "pnode.h"
 #include "internal.h"
