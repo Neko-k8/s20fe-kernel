@@ -46,6 +46,7 @@
 struct backing_dev_info;
 struct bdi_writeback;
 struct bio;
+struct gendisk;
 struct export_operations;
 struct hd_geometry;
 struct iovec;
