@@ -874,8 +874,8 @@ static int show_iodevs(struct seq_file *seqf, void *v)
 		if (size < MB(500))
 			continue;
 
-		seq_printf(seqf, "%12s\t%12llu\n",
-				disk_name(sgp, part->bd_partno, buf), size);
+		snprintf(buf, sizeof(buf), "%pg", part);
+		seq_printf(seqf, "%12s\t%12llu\n", buf, size);
 	}
 	rcu_read_unlock();
 
@@ -1495,7 +1495,6 @@ static int iostats_show(struct seq_file *seqf, void *v)
 	struct gendisk *gp = v;
 	struct block_device *hd;
 	unsigned long idx;
-	char buf[BDEVNAME_SIZE];
 	u64 uptime;
 	unsigned long thresh = 0;
 	unsigned long bg_thresh = 0;
@@ -1512,14 +1511,13 @@ static int iostats_show(struct seq_file *seqf, void *v)
 		uptime = ktime_to_ns(ktime_get());
 		uptime /= 1000000; /* in ms */
 		bdi = gp->queue->backing_dev_info;
-		seq_printf(seqf, "%4d %7d %s %lu %lu %lu %u "
+		seq_printf(seqf, "%4d %7d %pg %lu %lu %lu %u "
 				"%lu %lu %lu %u %u %u %u "
 				/* added */
 				"%lu %lu %lu %lu "
 				"%u %llu %lu %lu %lu %u "
 				"%lu.%03lu\n",
-				MAJOR(hd->bd_dev), MINOR(hd->bd_dev),
-				disk_name(gp, hd->bd_partno, buf),
+				MAJOR(hd->bd_dev), MINOR(hd->bd_dev), hd,
 				part_stat_read(hd, ios[STAT_READ]),
 				part_stat_read(hd, merges[STAT_READ]),
 				part_stat_read(hd, sectors[STAT_READ]),
