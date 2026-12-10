@@ -4,6 +4,7 @@
  */
 
 #include <linux/blkdev.h>
+#include <linux/backing-dev-defs.h>
 #include <linux/compat.h>
 #include <linux/delay.h>
 #include <linux/file.h>
