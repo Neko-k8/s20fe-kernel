@@ -639,12 +639,9 @@ static void disk_scan_partitions(struct gendisk *disk)
 	if (!get_capacity(disk) || !disk_part_scan_enabled(disk))
 		return;
 
-	bdev = bdget_disk(disk, 0);
-	if (!bdev)
-		return;
-
 	set_bit(GD_NEED_PART_SCAN, &disk->state);
-	if (!blkdev_get(bdev, FMODE_READ, NULL))
+	bdev = blkdev_get_by_dev(disk_devt(disk), FMODE_READ, NULL);
+	if (!IS_ERR(bdev))
 		blkdev_put(bdev, FMODE_READ);
 }
 

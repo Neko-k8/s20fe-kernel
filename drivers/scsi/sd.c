@@ -3380,7 +3380,6 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 	struct device *ddev = disk_to_dev(gd);
 	struct disk_part_iter piter;
 	struct hd_struct *part;
-	int err;
 
 	/* delay uevents, until we scanned partition table */
 	dev_set_uevent_suppress(ddev, 1);
@@ -3390,14 +3389,13 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 		sd_printk(KERN_NOTICE, sdkp, "No disc partitions\n");
 		goto exit;
 	}
-	bdev = bdget_disk(gd, 0);
-	if (!bdev) {
-		sd_printk(KERN_NOTICE, sdkp, "bdget_disk, bdev is NULL\n");
-		goto exit;
-	}
 	set_bit(GD_NEED_PART_SCAN, &gd->state);
-	err = blkdev_get(bdev, FMODE_READ, NULL);
-	if (err < 0) {
+	bdev = blkdev_get_by_dev(disk_devt(gd), FMODE_READ, NULL);
+	if (IS_ERR(bdev)) {
+		if (PTR_ERR(bdev) == -ENOMEM) {
+			sd_printk(KERN_NOTICE, sdkp, "bdget_disk, bdev is NULL\n");
+			goto exit;
+		}
 		sd_printk(KERN_NOTICE, sdkp,
 			"maybe no media, delete partition\n");
 		disk_part_iter_init(&piter, gd, DISK_PITER_INCL_EMPTY);
