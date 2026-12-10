@@ -415,8 +415,8 @@ static void disk_scan_partitions(struct gendisk *disk)
 static void register_disk(struct device *parent, struct gendisk *disk)
 {
 	struct device *ddev = disk_to_dev(disk);
-	struct disk_part_iter piter;
 	struct block_device *part;
+	unsigned long idx;
 	int err;
 
 #ifdef CONFIG_BLOCK_SUPPORT_STLOG
@@ -464,8 +464,14 @@ static void register_disk(struct device *parent, struct gendisk *disk)
 	ST_LOG("<%s> KOBJ_ADD %d:%d", __func__, major, first_minor);
 
 	/* announce possible partitions */
-	disk_part_iter_init(&piter, disk, 0);
-	while ((part = disk_part_iter_next(&piter))) {
+	rcu_read_lock();
+	xa_for_each_start(&disk->part_tbl, idx, part, 1) {
+		if (!bdev_nr_sectors(part))
+			continue;
+		if (!bdgrab(part))
+			continue;
+		rcu_read_unlock();
+
 		kobject_uevent(bdev_kobj(part), KOBJ_ADD);
 		if (part->bd_meta_info)
 			ST_LOG("<%s> KOBJ_ADD %d:%d, volname %s.", __func__, major,
@@ -474,8 +480,11 @@ static void register_disk(struct device *parent, struct gendisk *disk)
 		else
 			ST_LOG("<%s> KOBJ_ADD %d:%d", __func__, major,
 					first_minor + part->bd_partno);
+
+		bdput(part);
+		rcu_read_lock();
 	}
-	disk_part_iter_exit(&piter);
+	rcu_read_unlock();
 
 	if (disk->queue->backing_dev_info->dev) {
 		err = sysfs_create_link(&ddev->kobj,
@@ -902,8 +911,8 @@ static void *show_iodevs_start(struct seq_file *seqf, loff_t *pos)
 static int show_iodevs(struct seq_file *seqf, void *v)
 {
 	struct gendisk *sgp = v;
-	struct disk_part_iter piter;
 	struct block_device *part;
+	unsigned long idx;
 	char buf[BDEVNAME_SIZE];
 
 	/* Don't show non-partitionable removable devices or empty devices */
@@ -914,9 +923,9 @@ static int show_iodevs(struct seq_file *seqf, void *v)
 		return 0;
 
 	/* show the full disk and all 500MB size or more partitions of it */
-	disk_part_iter_init(&piter, sgp, DISK_PITER_INCL_PART0);
 #define MB(x) ((x) * 1024)
-	while ((part = disk_part_iter_next(&piter))) {
+	rcu_read_lock();
+	xa_for_each(&sgp->part_tbl, idx, part) {
 		unsigned long long size = bdev_nr_sectors(part) >> 1;
 
 		if (size < MB(500))
@@ -925,7 +934,7 @@ static int show_iodevs(struct seq_file *seqf, void *v)
 		seq_printf(seqf, "%12s\t%12llu\n",
 				disk_name(sgp, part->bd_partno, buf), size);
 	}
-	disk_part_iter_exit(&piter);
+	rcu_read_unlock();
 
 	return 0;
 }
@@ -1406,14 +1415,15 @@ static void disk_release(struct device *dev)
 static int disk_usb_uevent(struct device *dev, struct kobj_uevent_env *env)
 {
 	struct gendisk *disk = dev_to_disk(dev);
-	struct disk_part_iter piter;
 	struct block_device *part;
+	unsigned long idx;
 	int cnt = 0;
 
-	disk_part_iter_init(&piter, disk, 0);
-	while((part = disk_part_iter_next(&piter)))
-		cnt++;
-	disk_part_iter_exit(&piter);
+	rcu_read_lock();
+	xa_for_each_start(&disk->part_tbl, idx, part, 1)
+		if (bdev_nr_sectors(part))
+			cnt++;
+	rcu_read_unlock();
 	add_uevent_var(env, "NPARTS=%u", cnt);
 
 	if (disk->interfaces == GENHD_IF_USB) {
@@ -1539,8 +1549,8 @@ static const struct seq_operations diskstats_op = {
 static int iostats_show(struct seq_file *seqf, void *v)
 {
 	struct gendisk *gp = v;
-	struct disk_part_iter piter;
 	struct block_device *hd;
+	unsigned long idx;
 	char buf[BDEVNAME_SIZE];
 	u64 uptime;
 	unsigned long thresh = 0;
@@ -1550,8 +1560,10 @@ static int iostats_show(struct seq_file *seqf, void *v)
 
 	global_dirty_limits(&bg_thresh, &thresh);
 
-	disk_part_iter_init(&piter, gp, DISK_PITER_INCL_EMPTY_PART0);
-	while ((hd = disk_part_iter_next(&piter))) {
+	rcu_read_lock();
+	xa_for_each(&gp->part_tbl, idx, hd) {
+		if (bdev_is_partition(hd) && !bdev_nr_sectors(hd))
+			continue;
 		part_in_flight_rw(hd, inflight);
 		uptime = ktime_to_ns(ktime_get());
 		uptime /= 1000000; /* in ms */
@@ -1596,7 +1608,7 @@ static int iostats_show(struct seq_file *seqf, void *v)
 				(unsigned long)(uptime / 1000),
 				(unsigned long)(uptime % 1000));
 	}
-	disk_part_iter_exit(&piter);
+	rcu_read_unlock();
 
 	return 0;
 }

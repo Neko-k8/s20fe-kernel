@@ -3376,8 +3376,8 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 	struct block_device *bdev;
 	struct gendisk *gd = sdkp->disk;
 	struct device *ddev = disk_to_dev(gd);
-	struct disk_part_iter piter;
 	struct block_device *part;
+	unsigned long idx;
 
 	/* delay uevents, until we scanned partition table */
 	dev_set_uevent_suppress(ddev, 1);
@@ -3409,10 +3409,18 @@ exit:
 	sd_media_state_emit(sdkp);
 
 	/* announce possible partitions */
-	disk_part_iter_init(&piter, gd, 0);
-	while ((part = disk_part_iter_next(&piter)))
+	rcu_read_lock();
+	xa_for_each_start(&gd->part_tbl, idx, part, 1) {
+		if (!bdev_nr_sectors(part))
+			continue;
+		if (!bdgrab(part))
+			continue;
+		rcu_read_unlock();
 		kobject_uevent(bdev_kobj(part), KOBJ_ADD);
-	disk_part_iter_exit(&piter);
+		bdput(part);
+		rcu_read_lock();
+	}
+	rcu_read_unlock();
 
 	sdkp->async_end = 1;
 	wake_up_interruptible(&sdkp->delay_wait);
