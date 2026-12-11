@@ -2152,9 +2152,18 @@ out:
 
 static void loop_remove(struct loop_device *lo)
 {
+	/* Make this loop device unreachable from pathname. */
 	del_gendisk(lo->lo_disk);
 	blk_cleanup_disk(lo->lo_disk);
 	blk_mq_free_tag_set(&lo->tag_set);
+	/*
+	 * Only release the index once the disk is gone, so that a concurrent
+	 * LOOP_CTL_ADD of the same number cannot race with del_gendisk() on
+	 * the "loopN" name.
+	 */
+	mutex_lock(&loop_ctl_mutex);
+	idr_remove(&loop_index_idr, lo->lo_number);
+	mutex_unlock(&loop_ctl_mutex);
 	kfree(lo);
 }
 
@@ -2244,11 +2253,12 @@ static long loop_control_ioctl(struct file *file, unsigned int cmd,
 		}
 		/* Mark this loop device no longer open()-able. */
 		lo->lo_state = Lo_deleting;
-		idr_remove(&loop_index_idr, lo->lo_number);
 		/*
 		 * del_gendisk() takes ->open_mutex, which lo_open() holds while
 		 * it waits for loop_ctl_mutex: drop it first.  The device can no
-		 * longer be looked up or opened at this point.
+		 * longer be opened, and while it stays in the idr until
+		 * loop_remove() is done, lookups skip it (not Lo_unbound) and
+		 * LOOP_CTL_ADD of the same number fails with -EEXIST.
 		 */
 		mutex_unlock(&loop_ctl_mutex);
 		loop_remove(lo);
@@ -2354,26 +2364,22 @@ err_out:
 	return err;
 }
 
-static int loop_exit_cb(int id, void *ptr, void *data)
-{
-	struct loop_device *lo = ptr;
-
-	loop_remove(lo);
-	return 0;
-}
-
 static void __exit loop_exit(void)
 {
-	mutex_lock(&loop_ctl_mutex);
-
-	idr_for_each(&loop_index_idr, &loop_exit_cb, NULL);
-	idr_destroy(&loop_index_idr);
+	struct loop_device *lo;
+	int id;
 
 	unregister_blkdev(LOOP_MAJOR, "loop");
-
 	misc_deregister(&loop_misc);
 
-	mutex_unlock(&loop_ctl_mutex);
+	/*
+	 * Nobody else can reach loop_index_idr once the control device and
+	 * the block major are gone; loop_remove() takes loop_ctl_mutex itself.
+	 */
+	idr_for_each_entry(&loop_index_idr, lo, id)
+		loop_remove(lo);
+
+	idr_destroy(&loop_index_idr);
 }
 
 module_init(loop_init);
