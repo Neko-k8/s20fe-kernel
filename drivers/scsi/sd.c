@@ -3408,7 +3408,13 @@ static void sd_scanpartition_async(void *data, async_cookie_t cookie)
 		}
 		sd_printk(KERN_NOTICE, sdkp,
 			"maybe no media, delete partition\n");
+		/*
+		 * Runs from async_schedule() without ->open_mutex, which
+		 * blk_drop_partitions() requires (as bdev_disk_changed() does).
+		 */
+		mutex_lock(&gd->open_mutex);
 		blk_drop_partitions(gd);
+		mutex_unlock(&gd->open_mutex);
 		goto exit;
 	}
 	blkdev_put(bdev, FMODE_READ);
