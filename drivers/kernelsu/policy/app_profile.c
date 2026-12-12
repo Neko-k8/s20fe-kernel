@@ -116,6 +116,8 @@ void disable_seccomp(void)
      !defined(KSU_OPTIONAL_SECCOMP_FILTER_RELEASE))
     // put_seccomp_filter is allowed while we holding sighand
     put_seccomp_filter(current);
+    // the filters are gone, keep /proc/<pid>/status Seccomp_filters in step
+    atomic_set(&current->seccomp.filter_count, 0);
 #endif
     current->seccomp.mode = 0;
     current->seccomp.filter = NULL;
