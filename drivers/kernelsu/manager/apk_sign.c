@@ -32,7 +32,15 @@ struct sdesc {
 };
 
 static apk_sign_key_t apk_sign_keys[] = {
+#if defined(EXPECTED_SIZE) && !defined(CONFIG_KSU_MULTI_MANAGER_SUPPORT)
+    /*
+     * Single-manager build with its own key (KSU_EXPECTED_SIZE/HASH):
+     * accept only that key, not the upstream manager's.
+     */
+    { EXPECTED_SIZE, EXPECTED_HASH }, // Custom
+#else
     { EXPECTED_SIZE_BAKASU, EXPECTED_HASH_BAKASU }, /* Baka-SU/BakaSU */
+#endif
 #ifdef CONFIG_KSU_MULTI_MANAGER_SUPPORT
     { EXPECTED_SIZE_OFFICIAL, EXPECTED_HASH_OFFICIAL }, // tiann/KernelSU
     { EXPECTED_SIZE_KOWX712, EXPECTED_HASH_KOWX712 }, // KOWX712/KernelSU

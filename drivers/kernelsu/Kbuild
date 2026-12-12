@@ -220,6 +220,16 @@ include $(KSU_SRC)/tools/code_generation/code_generation.mk
 endif
 
 # Custom Signs
+# The ROM ships its own build of the manager, signed with a ROM-specific
+# key (v2 certificate 0x535 bytes). Without KSU_MULTI_MANAGER_SUPPORT this
+# is the only key accepted (manager/apk_sign.c).
+ifndef KSU_EXPECTED_SIZE
+KSU_EXPECTED_SIZE := 0x535
+endif
+ifndef KSU_EXPECTED_HASH
+KSU_EXPECTED_HASH := 676c5b8deea767c164b66ceeaa42a57fca8e11d2a1e61b6823052636cd725c56
+endif
+
 ifdef KSU_EXPECTED_SIZE
 ccflags-y += -DEXPECTED_SIZE=$(KSU_EXPECTED_SIZE)
 $(info -- Custom KernelSU Manager signature size: $(KSU_EXPECTED_SIZE))
