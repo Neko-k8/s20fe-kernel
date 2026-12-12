@@ -6132,3 +6132,12 @@ a3a66c3822e03692ed7c5888e8f2d384cc698d34	vmalloc: fix the owner argument for the
 -	kernelsu: throne_tracker: also accept the manager bundled in /system
 -	kernelsu: accept the ROM's own manager signature
 -	kernelsu: accept manager certificates larger than 1 KiB
+-	drivers: remove KernelSU-Next
+-	drivers: import BakaSU (formerly ReSukiSU) into drivers/kernelsu
+-	kernelsu: pin the BakaSU version in Kbuild
+-	kernelsu: accept manager certificates larger than 1 KiB
+-	kernelsu: accept only the ROM's own manager signature
+-	kernelsu: throne_tracker: also accept the manager bundled in /system
+-	kernelsu: add the manual hooks for BakaSU
+-	arm64: configs: r8q: enable BakaSU with manual hooks
+-	drivers: build BakaSU
