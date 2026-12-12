@@ -240,7 +240,13 @@ int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr,
 	const char su[] = SU_PATH;
 	static const char ksud_path[] = KSUD_PATH;
 	struct ksu_sulog_pending_event *pending_root = NULL;
-	const char *const *sucompat_argv = (const char *const *)__never_use_argv;
+	/*
+	 * The manual hook in do_execveat_common() passes &argv, a
+	 * struct user_arg_ptr *, not a kernel argv array. Hand it to sulog as
+	 * such: walking it as "const char *const *" reads the is_compat flag
+	 * and padding as string pointers (an oops for a 32-bit su caller).
+	 */
+	const struct user_arg_ptr *sucompat_argv = __never_use_argv;
 
 	if (unlikely(!filename_ptr))
 		return 0;
@@ -260,7 +266,7 @@ int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr,
 
 	pr_info("do_execveat_common su found\n");
 
-	pending_root = ksu_sulog_capture_root_execve_kern(filename->name, sucompat_argv, GFP_KERNEL);
+	pending_root = ksu_sulog_capture_root_execve_exec(filename->name, sucompat_argv, GFP_KERNEL);
 
 	memcpy((void *)filename->name, ksud_path, sizeof(ksud_path));
 
