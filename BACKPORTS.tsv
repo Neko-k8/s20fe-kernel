@@ -5800,3 +5800,334 @@ db902986dee453bfb5835cbc8efa67154ab34caf	erofs: fix potential return value overf
 -	build.sh: use a fixed security patch level instead of the build date
 5b3b408bd7bcbc3a4303bce90bfb16c3ee92cb4f	kgsl: adreno: Correctly check the ioctl data size
 402f346699b2c95e36ef70e221c98cbe39a83e16	msm:adsprpc: Separate overlap handling for ION and non-ION buffers
+4822e902f9bdffaea2817471365e000966f0d1a1	block: describe difference between flags IO_STAT and STATS
+a91e138022bc29b5d2bbc56b41de3e0db6261e28	block: Introduce blkdev_nr_zones() helper
+65e4e3eee83d7a4ad7e8c5175b2a0ddfd3b5685f	block: Introduce BLKGETNRZONES ioctl
+d1e36282b0bbd5de6a9c4d5275e94ef3b3438f48	block: add REQ_HIPRI and inherit it from IOCB_HIPRI
+d34513d384487e8022f143a3a6b791e6d7f0dad6	block: for async O_DIRECT, mark us as polling if asked to
+cb700eb3faa488fbb4b60689adec84032d7cf24a	block: don't plug for aio/O_DIRECT HIPRI IO
+531724abc3bfb556c1dd68086cf9cb51f76464e3	block: avoid extra bio reference for async O_DIRECT
+88dbcbb3a4847f5e6dfeae952d3105497700c128	blkdev: avoid migration stalls for blkdev pages
+eae83ce10b4713d9f4f3419af16436f89c1a7172	block: wire up block device iopoll method
+fb7e160019f4abb4082740bfeb27a38f6389c745	fs: add an iopoll method to struct file_operations
+0bbb280d7b767e7c86a5adfc87c76a6f09ab0423	block: add bio_set_polled() helper
+41149cb08aebd4533f5d9019ff2656919779b27b	bdev: switch to ->free_inode()
+6d46d2934aeab54bd560e68bf5c73f016f9317a2	fs/block_dev.c: remove unused include
+3813393f5a24f684fa0a716bdf8875039133c02b	fs/block_dev.c: Remove duplicate header
+457c89965399115e5cd8bf38f9c597293405703d	treewide: Add SPDX license identifier for missed files
+31cb1d64da4ebd214348cad9d86e663c831c45fc	block: Don't revalidate bdev of hidden gendisk
+6a43074e2f461c2c49a607f9f6f5218d53f97d1e	block: properly handle IOCB_NOWAIT for async O_DIRECT IO
+33ec3e53e7b1869d7851e59e126bdb0fe0bd1982	loop: Don't change loop device under exclusive opener
+89e524c04fa966330e2e80ab2bc50b9944c5847a	loop: Fix mount(2) failure due to race with LOOP_SET_FD
+0eb6ddfb865c7d7ec05cb330050671363515e67f	block: Fix __blkdev_direct_IO() for bio fragments
+e15c2ffa1091c4f72370f01af4de8f9dddeb17a6	block: fix O_DIRECT error handling for bio fragments
+e91455bad5cff40a8c232f2204a5104127e3fec2	bdev: Fixup error handling in blkdev_get()
+7b6620d7db566a46f49b4b9deab9fa061fd4b59b	block: remove REQ_NOWAIT_INLINE
+dc617f29dbe5ef0c8ced65ce62c464af1daaab3d	vfs: don't allow writes to swap files
+6917d0689993f46d97d40dd66c601d0fd5b1dbdd	block: merge invalidate_partitions into rescan_partitions
+a1548b674403c0de70cc29a1575689917ba60157	block: move rescan_partitions to fs/block_dev.c
+142fe8f4bb169e8632024d51c64653a8bf140561	block: fix bdev_disk_changed for non-partitioned devices
+f0b870df80bc70dad432fd0c142bb709a49964f5	block: remove (__)blkdev_reread_part as an exported API
+979c690d9a017db14b7759a099478e3faad991ac	block: move clearing bd_invalidated into check_disk_size_change
+490547ca2df66b8413bce97cb651630f2c531487	block: don't send uevent for empty disk when not invalidating
+d981cb5b9fa0da9da6a6c8b9ae7cbe789c3b3214	block: fix a device invalidation regression
+d2332c5c040bc49c6e23426106c468cfa500d873	block: remove the blk_lookup_devt export
+-	scsi: sd: use revalidate_disk_size() in the async partition scan
+ea3edd4dc23027083fbb4a73b65114d08fe73a76	block: remove __bdevname
+a7818aedda7101f2270d5495aa4c4114b13510bd	block: unexport disk_map_sector_rcu
+1b4d4dbdaeb7087122a39d3fb9ae32487e001b6c	block: unexport get_gendisk
+56939e014a6c212b317414faa307029e2e80c3b9	hibernate: Allow uswsusp to write to swap
+d56deb1e4e6696b2c70815beb8d1d39fc0063b1c	block: remove unused header
+c4f39a6c74389fcc93ac39056ef342f32ab57a23	PM: hibernate: Split off snapshot dev option
+ad1e4f74c072eaa2c6d77dd710db31aafecd614f	PM: hibernate: Restrict writes to the resume device
+d46430bf5a2298f55e20f59a90ebe3545d273b2f	block: remove the disk argument from blk_drop_partitions
+02d33b6771fcc63c98cb48cad0cd8b8fb033837a	block: mark invalidate_partition static
+9bc5c397d8384b50c8202f4400bf2f87fe8291d9	block: fold bdev_unhash_inode into invalidate_partition
+895d47759bdc4a8452e36ad3f7bc4324c9251932	block: unexport bdev_read_page and bdev_write_page
+07c4e1e834f8e7c991aa6dcb5ee0b7f2842e495d	block: only define 'nr_sects_seq' in hd_part for 32bit SMP
+e6249cdd46e43a7d3bdb8cce5fe24565d6c11e94	block: add blk_io_schedule() for avoiding task hung in sync dio
+1392d37018d4f68c5bb2c98dae9a018b73926865	block: introduce blk_req_zone_write_trylock
+3783daeb1d24696ff00125050353cfce4f5b6239	block: remove ioctl_by_bdev
+3373a3461aa15b7f9a871fa4cb2c9ef21ac20b47	block: make function 'kill_bdev' static
+764b23bd9af8ff8ecc664816e39d4791b6a72bfd	block: mark bd_finish_claiming static
+5ff9f19231a0e670b3d79c563f1b0b185abeca91	block: simplify set_init_blocksize
+621c1f42945e76015c3a585e7a9fe6e71665eba0	block: move struct block_device to blk_types.h
+-	fs: forward declare struct gendisk in fs.h
+-	fs: include blk_types.h for the block device uevent and log helpers
+6b7b181b67aa8177e57732723106a0411570a86d	block: remove the bd_block_size field from struct block_device
+1008fe6dc36dd87dfd02d4307f49162f0b4f1665	block: remove the all_bdevs list
+9a3ffbbc6561ff878261727585ef8ee89bb36424	block: remove flush_disk
+c5638ab417660e2c5d681aed5ce76df992982dbb	block: simplify the restart case in __blkdev_get
+58e46ed9cc634b3c64ea402789f8a92ce45cee48	block: refactor bd_start_claiming
+ecbe6bc0003bfd5bf8581cb679cae0eb944432cb	block: use bd_prepare_to_claim directly in the loop driver
+5b642d8b9f2ef1212f33dfc337816e6b4ab83bb3	block: integrate bd_start_claiming into __blkdev_get
+a304f0744824fd37d6e1aab4f9715f907724ad11	block: flag block devices as supporting IOCB_WAITQ
+c2a25ec0f1005dde004cd671484f578a9c8ca7de	fs: add FMODE_BUF_RASYNC
+c2b4bb8cb3741c0bacf3683e4c1ecd04c977ada3	block: fix locking for struct block_device size updates
+e5c7fb400227df5c7822a3c59b193d23e849d0ac	block: move the devcgroup_inode_permission call to blkdev_get
+6540fbf6b634071950f01ee4e4194e2ea8ca72d1	block: don't clear bd_invalidated in check_disk_size_change
+f4ad06f2bb8476548b08f89919ee65abc4e40212	block: rename bd_invalidated
+-	scsi: sd: request the partition scan with BDEV_NEED_PART_SCAN
+033a1b98b1f8a823fb0bd985d45290016eee54ce	sd: open code revalidate_disk
+384d87ef2c954fc58e6c5fd8253e4a1984f5fe02	block: Do not discard buffers under a mounted filesystem
+95f6f3a46fc4ee1a2b216a6b46bdf2b450f1877f	block: add a bdev_check_media_change helper
+38430f0876fa8b9549ec434f569dce03e057c076	block: move the NEED_PART_SCAN flag to struct gendisk
+bb3247a399801ebba20bef101c89e563f5fe7f02	PM: rewrite is_hibernate_resume_dev to not require an inode
+b8d954849cf4689d88ad84fd5cdb2d71d060f66a	pktcdvd: use blkdev_get_by_dev instead of open coding it
+0fc66c9d63143f9437cd57cf5eab50a258fa40ec	zram: cleanup backing_dev_store
+5a56ad7882a11624043db539a2c2076923148aa6	raw: don't keep unopened block device around
+841ab72cb5be3bbf6544f28329b81c73f0f835b3	dasd: cleanup dasd_scan_partitions
+e455ed22906c02c7638e127dbf60634765db02cd	ocfs2: cleanup o2hb_region_dev_store
+21bd900572f3708e281ea25f051fc92462eb1193	mm: split swap_type_of
+36daaa98f7ad9224421b18549a3f7bdf4d220414	PM: mm: cleanup swsusp_swap_check
+-	block: open the disk with blkdev_get_by_dev() for partition scans
+1fb1a2ad75e33e646d33e42b9ed17d879d472859	block: mark blkdev_get static
+2d9e28a9a10c2381a267a5184560ddc9f673f71b	pktcdvd: remove the if 0'ed pkt_start_recovery function
+155bd9d1abd60497f3e84ef3251b40209f7f7900	drbd: remove ->this_bdev
+10ed16662da9e28a33b6c991c36c6b323b03dd5b	block: add a bdget_part helper
+6fcd669514794da08ce6bfa272b6ec9b33cb543d	block: optimize blk_queue_zoned_model for !CONFIG_BLK_DEV_ZONED
+99473d9db93a3bf557161373a1eb33d2873edd2e	block: remove the call to __invalidate_device in check_disk_size_change
+5a5678ff3a495cbfccde9c734164cc8753a1ca97	block: unexport revalidate_disk_size
+-	fs: forward declare struct hd_struct in fs.h
+8d65269fe8065fee889bca5b204d711b0695a8f6	block: add a bdev_kobj helper
+612c6aa7817f1c89b6a92fc724331aa7c9d77f6e	block: change the hash used for looking up block devices
+3a4174e68684e43ecdcb59126a441b29d5e94f7f	block: switch bdgrab to use igrab
+ec5d451438a2f24c9b9c33c195bc2c39dcd3d3f0	block: refactor __blkdev_put
+5b56b6ed574b583b07da9d824c1eca6d67c1074e	block: refactor blkdev_get
+63d9932caecee8b0a295c608d083280b45885d10	block: move bdput() to the callers of __blkdev_get
+7918f0f6fdafa1e52c2d77c537cb55ef25fb69a3	block: opencode devcgroup_inode_permission
+60b498852bf219c0bf2b0864c69972840978ca43	fs: remove get_super_thawed and get_super_exclusive_thawed
+040f04bd2e825f1d80b14a0e0ac3d830339eb779	fs: simplify freeze_bdev/thaw_bdev
+-	ext4: follow the int return of freeze_bdev() in ext4_shutdown()
+4e7b5671c6a883d94b5428e1a9c141bbd56cb2a6	block: remove i_bdev
+22ae8ce8b89241c94ac00c237752c0ffa37ba5ae	block: simplify bdev/disk lookup in blkdev_get
+-	sdfat: key the block device helpers on the fields, not the kernel version
+a954ea812018a84d350b316c39a2be3edc4b7ca8	block: remove ->bd_contains
+37c3fc9abb25cd767ad5b048358336ac89488c16	block: simplify the block device claiming interface
+e6cb53827ed60019bbbc5cf189dd204b3b0e8121	block: initialize struct block_device in bdev_alloc
+78317c5d58e625e60d1eaded37283d14dfcd1489	scsi: Convert to use set_capacity_revalidate_and_notify
+-	sd: follow the set_capacity_and_notify() rename
+716ad0986cbd1d3b2ab3f6d23144a94638dac20b	loop: Switch to set_capacity_revalidate_and_notify()
+c01a21b77722db0474bbcc4eafc8c4e0d8fed6d8	loop: Fix occasional uevent drop
+3b4f85d02a4bd85cbea999a064235a47694bbb7b	loop: let set_capacity_revalidate_and_notify update the bdev size
+b200e38c493b2a5acff4f86d40a3e45d546c664c	sd: update the bdev size in sd_revalidate_disk
+f64d9b2eacb95d4fbd17c8680cab803a5965744c	dm: use set_capacity_and_notify
+6e017a3931d7722260e3656a6fc9b02de5fb3c5d	zram: use set_capacity_and_notify
+a782483cc1f875355690625d8253a232f2581418	block: remove the nr_sects field in struct hd_struct
+-	block: cast bdev_nr_sectors() for the 64-bit printk formats
+15e3d2c5cd53298272e59ad9072d3468f9dd3781	block: move disk stat accounting to struct block_device
+29ff57c61094e7bbd921ab10b5a99dce9a0132e0	block: move the start_sect field to struct block_device
+231926dbf0f084211e4ec4f4c006f0bf1f47809a	block: move the partition_meta_info to struct block_device
+1bdd5ae0251d678488dffcf455d4633c2beef1bc	block: move holder_dir to struct block_device
+b309e9936347232c724eaa13f70533128b4864e9	block: move make_it_fail to struct block_device
+83950d359010a493462d58c712b1124c877d1b3b	block: move the policy field to struct block_device
+cb8432d650fe3be58bb962bc8e602dc405510327	block: allocate struct hd_struct as part of struct bdev_inode
+8446fe9255be821cb38ffd306d7e8edc4b9ea662	block: switch partition lookup to use struct block_device
+41e5c81984eac8ce87f2b4f57fec0bd90a049b2b	block: remove the partno field from struct hd_struct
+9fc995a6e08349b5c5baff2cc31544b96ee2b1c3	block: pass a block_device to blk_alloc_devt
+71773cf797490e1cbe4909b25a2543937e7eea82	block: pass a block_device to invalidate_partition
+ad1eaa5344b293552b6ba43f5709c76a9aa14d17	block: switch disk_part_iter_* to use a struct block_device
+0d02129e76edf91cf04fabf1efbc3a9a1f1d729a	block: merge struct block_device and struct hd_struct
+977115c0f664e016a6b2774d4f97116ade23d732	block: stop using bdget_disk for partition 0
+ca2e270aa1aa214d77d06c705d1f19524cde3faf	block: remove a pointless self-reference in block_dev.c
+7b51e703a89b824dbbf65de96e77d10d4915dbe0	block: update some copyrights
+875b2376fd663832bf45f7285c9d26cb8c52929a	fs: block_dev.c: fix kernel-doc warnings from struct block_device changes
+04a6a536bc3fd1436fc78c546c6b3ecdccbfaf6d	fs: Fix freeze_bdev()/thaw_bdev() accounting of bd_fsfreeze_sb
+2d2f6f1b4799428d160c021dd652bc3e3593945e	block: pre-initialize struct block_device in bdev_alloc_inode
+8dc932d3e8afb65e12eba7495f046c83884c49bf	Revert "block: simplify set_init_blocksize" to regain lost performance
+0fe37724f8e70fa4cb72948f60fca553702df768	block: fix bd_size_lock use
+6f0d9689b670bc9f9640ff87b3f9226b7806dea2	block: remove the NULL bdev check in bdev_read_only
+52f019d43c229afd65dc11c8c1b05b6436bf6765	block: add a hard-readonly flag to struct gendisk
+947139bf3cce097739380c9782a35de504f24203	block: propagate BLKROSET on the whole device to all partitions
+309dca309fc39a9e3c31b916393b74bd174fd74e	block: store a block_device pointer in struct bio
+2f9f6221b9b9944e96c80455b469a6f0269c558b	block: simplify submit_bio_checks a bit
+30c5d3456c272f0de0d7e7eb9fc355fa64a5f649	block: do not reassig ->bi_bdev when partition remapping
+99dfc43ecbf67f12a06512918aaba61d55863efc	block: use ->bi_bdev for bio based I/O accounting
+0b6e522cdc4a76352e5f02fc2d92198f03254425	blk-mq: use ->bi_bdev for I/O accounting
+a33df75c6328bf40078b35f2040d8e54d574c357	block: use an xarray for disk->part_tbl
+3a905c37c3510ea6d7cfcdfd0f272ba731286560	block: skip bio_check_eod for partition-remapped bios
+46bbf653a67a36989a55dbb894c8b94c5ecb2858	block: inherit BIO_REMAPPED when cloning bios
+767630c63bb23acf022adb265574996ca39a4645	bdev: Do not return EBUSY if bdev discard races with write
+2c2b9fd6b496b3616e9b9537ea0258b3040914f3	block: unexport truncate_bdev_range
+3d742d4b6ebb3348e1d478047cfb18b9b337b8df	fs: delete repeated words in comments
+452c0bf8754fbeffdf579465b82a3c2bbe373c95	block: fix logging on capacity change
+0f47227705d88382d9a8f98013d56442066d90ca	block: revert "block: fix bd_size_lock use"
+56887cffe946bb0a90c74429fa94d6110a73119d	block: Try to handle busy underlying device on discard
+5116784039f0421e9a619023cfba3e302c3d9adc	block: clear GD_NEED_PART_SCAN later in bdev_disk_changed
+e82fc7855749aa197740a60ef22c492c41ea5d5f	block: don't create too many partitions
+f8b78caf21d5bc3fcfc40c18898f9d52ed1451a5	block: don't ignore REQ_NOWAIT for direct IO
+45611837bb37e4544ca048e33d833483b06e3b03	block: remove invalidate_partition
+473338be3aaea117a7133720305f240eb7f68951	block: move more syncing and invalidation to delete_partition
+d3c4a43d9291279c28b26757351a6ab72c110753	block: refactor blk_drop_partitions
+c76f48eb5c084b1e15c931ae8cc1826cd771d70d	block: take bd_mutex around delete_partitions in del_gendisk
+6c4541a8bb94a1cccca55ee53c866eb72bf279cf	block: simplify partition removal
+e30691237bc1e055c55b0fe256ed7fc1a4ee1122	block: simplify partition_overlaps
+e559f58d20dbcc0b541552ac6b5cbab29c964d6a	block: simplify printk_all_partitions
+ecc75a98b89917f18f295e154cd0bf056481c48f	block: simplify show_partition
+7fae67cc9c0e0645e8c82156ba3a8bb7bae995bb	block: simplify diskstats_show
+3212135a718b06be38811f2d9a320ae842e76409	block: remove disk_part_iter
+d173b65aa75fe8d97bccf429c001633910d20bfb	block: initialize ret in bdev_disk_changed
+0f00b82e5413571ed225ddbccad6882d7ea60bc7	block: remove the revalidate_disk method
+a8ed1a0607cfa5478ff6009539f44790c4d0956d	block: remove the -ERESTARTSYS handling in blkdev_get_by_dev
+-	block: convert the remaining partition iterator users to the xarray
+9eb994ec54be320b51fba48d1e52a046cbb742a5	mmc: remove the call to check_disk_change
+de09077c89183cbc627d9393706343662da7f5a3	block: remove revalidate_disk()
+471bd0af544bcd80450d61659a1ffabdd1820d7d	sd: use bdev_check_media_change
+b92b53079aedbfb56bbb9ea360e5119fb563a2a1	block: remove check_disk_change
+4601b4b130de2329fe06df80ed5d77265f2058e5	block: reopen the device in blkdev_reread_part
+7716506adac4664793a9d6d3dfa31ffddfa98714	mm: introduce and use mapping_empty()
+6c60ff048ca1e0739f39aa25996543c6e662a46c	block: prevent block device lookups at the beginning of del_gendisk
+bc6a385132601c29a6da1dbf8148c0d3c9ad36dc	block: fix a race between del_gendisk and BLKRRPART
+7c3f828b522b07adb341b08fde1660685c5ba3eb	block: refactor device number setup in __device_add_disk
+2e3c73fa0c419f62fd588731be30fb0d1bca9ad6	block: move the DISK_MAX_PARTS sanity check into __device_add_disk
+0d1feb72ffd8578f6f167ca15b2096c276c1f6df	block: automatically enable GENHD_FL_EXT_DEVT
+958229a7c55f219b1cff99f939dabbc1b6ba7161	block: add a flag to make put_disk on partially initalized disks safer
+f525464a8000f092c20b00eead3eaa9d849c599e	block: add blk_alloc_disk and blk_cleanup_disk APIs
+7f9b348cb5e94259acdcbafbcaed55d3bb515304	brd: convert to blk_alloc_disk/blk_cleanup_disk
+7681750bd35fe92dd915f4df177d45265e78a933	zram: convert to blk_alloc_disk/blk_cleanup_disk
+74fe6ba9239497e5fa383a15efa9f5ffc23b11f3	dm: convert to blk_alloc_disk/blk_cleanup_disk
+da7ba72960ca2a9b968e47fcf414d16f3d4c0c42	block: unexport blk_alloc_queue
+362529d9280af4b08d2c25a4b39b8e5ae7658f9a	block: split __blkdev_get
+210a6d756f20f33fc546ec8682a538fbcb84ee8e	block: move sync_blockdev from __blkdev_put to blkdev_put
+a8698707a1835be3abd12a3b28079a80999f8dee	block: move bd_mutex to struct gendisk
+e54069acac1a302c1adc26694963547f8b73c2b0	block: move adjusting bd_part_count out of __blkdev_get
+c8276b954d2dacbabe587c0421a9344529af5bad	block: split __blkdev_put
+ab4b57057d744861f670b47b163209727b26418b	block: move bd_part_count to struct gendisk
+c97d93c31e5734a16bfe663085ec91b8c9fb20f9	block: factor out a part_devt helper
+0e0ccdecb3cff95a350b4364e7ebbaa754d0e47d	block: remove bdget_disk
+828678b87eff06a4fff1e13e8b107287d522ed30	dm: push use of on-stack flush_bio down to __send_empty_flush()
+47d951023a242bb159534573a4a76fef9a31dc9b	dm: simplify flush_bio initialization in __send_empty_flush
+-	dm: set the on-stack flush bio device with bio_set_dev()
+b0519b542303bc167d22bf11dadd3f18d37dbfe2	dm: remove the block_device reference in struct mapped_device
+b461dfc49eb6fbabc60b9dad476e787ada56b7b4	blk-mq: add the blk_mq_alloc_disk APIs
+52d7e288444906aa5c99888e80a9cc1a1423ed92	blk-mq: fix an IS_ERR() vs NULL bug
+d5870edfa3afc4608231267ea3b8e4beb3eab1ee	block: move the disk events code to a separate file
+2bc8cda5ea4b42ff78be1b11011092d57b424d37	block: add the events* attributes to disk_attrs
+630161cfdf5cdc696a82b59410d1ff00b23d946e	block: move bdev_disk_changed
+0384264ea8a39bd98c9a3158060565f650c056a6	block: pass a gendisk to bdev_disk_changed
+fd2ef39cc9a6b9c4c41864ac506906c52f94b06a	blk: Fix lock inversion between ioc lock and bfqd lock
+acc6100d3ffa24bdd2add8ea85fb66811bcce5d4	fs: remove bdev_try_to_free_page callback
+-	block: ssg: pass a free list to blk_mq_sched_try_insert_merge()
+-	Revert "fs: remove bdev_try_to_free_page callback"
+50a2e74bc2d1cf983f15dc5a8b2d3b8ade6c82f5	compat_ioctl: remove /dev/raw ioctl translation
+603e4922f1c81fc2ed3a87b4f91a8d3aafc7e093	remove the raw driver
+b5cfbd35eccaa0b532dc0d8a31e4d59b5e314c93	block: check disk exist before trying to add partition
+498dcc13fd6463de29b94e160f40ed04d5477cd8	block: grab a device refcount in disk_uevent
+63c38d858e0b064a942383d33ccce4ca56df8283	block: remove the bdgrab in blk_drop_partitions
+340e84573878b2b9d63210482af46883366361b9	block: delay freeing the gendisk
+a45e43cad798173b41e0d6f119784826d3ead02c	block: assert the locking state in delete_partition
+d7a66574b34e0b354442140927f9b787efccabfd	block: unhash the whole device inode earlier
+0468c5323413c6903e4cbcef841a55e6c5578cd2	block: allocate bd_meta_info later in add_partitions
+9d3b8813895d737fcef4ec8df518f67e5cc381b8	block: change the refcounting for partitions
+4b2731226d7de4302e4d8766c86e3a21c56dc3b1	loop: don't grab a reference to the block device
+14cf1dbb55bb07427babee425fd2a8a9300737cc	block: remove bdgrab
+2f4731dcd0bb73379fbb9e3eb07ae7324125caef	block: remove bdput
+26e2d7a362f6a83146ea3eaa8f17ca9ce35388d3	block: reduce stack usage in diskstats_show
+a9e7bc3de4051d037a8e6f2d30448c347263737e	block: use the %pg format specifier in printk_all_partitions
+a291bb43e5c9fdedc4be3dfd496e64e7c5a78b1f	block: use the %pg format specifier in show_partition
+abd2864a3e46368a58f3718491521779099bfc14	block: remove disk_name()
+-	block: print the Samsung I/O statistics names with %pg
+cf179948554a2e0d2b622317bf6bf33138ac36e5	block: add disk sequence number
+87eb710747126ca6606f064deef93d045486ebbe	block: export the diskseq in uevents
+7957d93bf32bc211415827e44fdd9cdf1388df59	block: add ioctl to read the disk sequence number
+13927b31b13f3c6556221eff3487247bd3c7a245	block: export diskseq in sysfs
+e6138dc12de9df17cbda9c40314d69592855ac5e	block: add a helper to raise a media changed event
+c66fd019713e9cf7d6f1243c378cd177d01fe18a	block: make the block holder code optional
+fbd9a39542ecdd2ade55869c13856b2590db3df8	block: remove the extra kobject reference in bd_link_disk_holder
+0dbcfe247f22a6d73302dfa691c48b3c14d31c4c	block: look up holders by bdev
+d626338735909bc2b2e7cafc332f44ed41cfdeee	block: support delayed holder registration
+74a2b6ec9380959546d95ecc01a8fe6c7157add9	dm: cleanup cleanup_mapped_device
+ba30585936b0b88f0fb2b19be279b346a6cc87eb	dm: move setting md->type into dm_setup_md_queue
+89f871af1b26d98d983cba7ed0e86effa45ba5f8	dm: delay registering the gendisk
+d1254a8749711e0d7441036a74ce592341f89697	block: remove support for delayed queue registrations
+edb0872f44ec9976ea6d052cb4b93cd2d23ac2ba	block: move the bdi from the request_queue to the gendisk
+-	incfs: include backing-dev-defs.h for struct backing_dev_info
+a11d7fc2d05fb509cd9e33d4093507d6eda3ad53	block: remove the bd_bdi in struct block_device
+50b4aecfbbb09869db967e4a26212a47e10c0088	block: remove GENHD_FL_UP
+a08aa9bccdc282b5e8d133bf8c239473f057b464	block: store a gendisk in struct parsed_partitions
+7f6be3765e113e0d4b8e6b65e1074982de94377e	block: pass a gendisk to bdev_add_partition
+926fbb1677e0d963dd96dae3c0305e855590d524	block: pass a gendisk to bdev_del_partition
+3d2e79894bd7adc7d14638a0c72ceb8b722d1fa3	block: pass a gendisk to bdev_resize_partition
+9451aa0aacaf7ea13d1acfd5de8b63a6e0b24fac	block: free the extended dev_t minor later
+889c05cc5834a1eef2dbe1e639cfd7a81c4f4c6d	block: ensure the bdi is freed after inode_detach_wb
+759e0fd4b67766c96b33a114bba0c7d7521fecd0	block: add back the bd_holder_dir reference in bd_link_disk_holder
+4dcc4874deb41a11ece9c6e8858385235463c1ac	block: cleanup the lockdep handling in *alloc_disk
+9c2b9dbafc067e173db30c4fd0636392d27944e8	block: remove alloc_disk and alloc_disk_node
+1c99502fae359182a93a1c9cf7406edc0e28b6b0	loop: use blk_mq_alloc_disk and blk_cleanup_disk
+6a03cd9843fa4dcf827dc3ad60fa9b4217f3057c	loop: fix order of cleaning up the queue and freeing the tagset
+607d968a5769d8eef20ece19b84937f9c2676491	mmc: switch to blk_mq_alloc_disk
+1033d103a9b795b41ca0bb90587047a65e2ed5ef	mmc: initialized disk->minors
+aebbb5831fbd5352fd9bd2c858bc249026d3c652	sg: do not allocate a gendisk
+a58bd7683fcb60ae24c8572f932b48bc65719b7c	block: remove the minors argument to __alloc_disk_node
+4a1fa41d304c7129328d4d5c7f31715b95e23b29	block: pass a request_queue to __blk_alloc_disk
+61a35cfc26334fe1c8e970ca8fafeae2daae257d	block: hold a request_queue reference for the lifetime of struct gendisk
+d152c682f03ceb65c0d9663d4ba6ee2d46aa784d	block: add an explicit ->disk backpointer to the request_queue
+52b85909f85d06efa69aaf4210e72467f1f58d2b	block: fold register_disk into device_add_disk
+8235b5c1e8c1c0537f03a21a2e380098bed25248	block: call bdev_add later in device_add_disk
+9d5ee6767c85762205b788ed1245f21fafd6c504	block: create the bdi link earlier in device_add_disk
+bab53f6b617d9f530978d6e3693f88e586d81a8a	block: call blk_integrity_add earlier in device_add_disk
+75f4dca59694dfe288ae6a48d7b147b60d11c95c	block: call blk_register_queue earlier in device_add_disk
+92e7755ebc69233e25a2d1b760aeff536dc4016b	block: return errors from disk_alloc_events
+83cbce9574462c6b4eed6797bdaf18fae6859ab3	block: add error handling for device_add_disk / add_disk
+539711d7d6fe382a73254cc966602e63242a6fb3	block: remove a pointless call to MINOR() in device_add_disk
+158ee7b65653d9f841823c249014c2d0dfdeeb8f	block: mark blkdev_fsync static
+01cfa28af486c9df3775232f10c3dd7ba2e88318	block: use the percpu bio cache in __blkdev_direct_IO
+cd82cca7ebfe9c6c74a8e5b28382ba88177ba5f1	block: split out operations on block special files
+0dca4462ed0681649fdcd5700a6ddfbaa65fa178	block: move fs/block_dev.c to block/bdev.c
+06cc978d3ff226072780f74897800b33e78abb57	block: genhd: fix double kfree() in __alloc_disk_node()
+cc9c884dd7f4f036965e23f5445f838db316eb46	block: call submit_bio_checks under q_usage_counter
+8e141f9eb803e209714a80aa6ec073893f94c526	block: drain file system I/O on del_gendisk
+daaca3522a8e67c46e39ef09c1d542e866f85f3b	block: release rq qos structures for queue without disk
+7a5428dcb7902700b830e912feee4e845df7c019	block: fix surprise removal for drivers calling blk_set_queue_dying
+aec89dc5d421200b353d99a2bfff9e0967f67037	block: keep q_usage_counter in atomic mode after del_gendisk
+c41108049d143304faf06852c7181262b7b0d242	kyber: avoid q->disk dereferences in trace points
+9fbfabfda25d8774c5a08634fdd2da000a924890	block: fix incorrect references to disk objects
+d308ae0d299a6bb15be4efb91849582d19c23213	block: drain queue after disk is removed from sysfs
+-	block: set force_atomic directly on the q_usage_counter percpu_ref
+1898efcdbed32bb1c67269c985a50bab0dbc9493	block: update the stable_writes flag in bdev_add
+-	Revert "block: update the stable_writes flag in bdev_add"
+5424a0b867e65f1ecf34ffe88d091a4fcbb35bc1	dm: don't report "detected capacity change" on device creation
+990e78116d38059c9306cf0560c1c4ed1cf358d3	block: loop: fix deadlock between open and remove
+d1b7f92035c6fb42529ada531e2cbf3534544c82	scsi: sd: Call sd_revalidate_disk() for ioctl(BLKRRPART)
+585af8ede7035379b712cacca80e9c2c34853d4b	loop: remove unused variable in loop_set_status()
+7fef2edf7cc753b51f7ccc74993971b0a9c81eca	sd: don't mess with SD_MINORS for CONFIG_DEBUG_BLOCK_EXT_DEVT
+1d1cf156dc176e30eeaced5cf1450d582d387b81	sg: pass the device name to blk_trace_setup
+057178cf518e699695a4b614a7a08c350b1fdcfd	fs: bdev: fix conflicting comment from lookup_bdev
+fe7d064fa3faec5d8157029fb8720b4fddc9e1e8	block: fix device_add_disk() kobject_create_and_add() error handling
+99d8690aae4b2f0d1d90075de355ac087f820a66	block: fix error unwinding in device_add_disk
+fd9f4e62a39f09a7c014d7415c2b9d1390aa0504	block: assign bi_bdev for cloned bios in blk_rq_prep_clone
+d1868328dec5ae2cf210111025fcbc71f78dd5ca	block: Fix the maximum minor value is blk_alloc_ext_minor()
+99f4f5bcb975527508eb7a5e3e34bdb91d576746	dm: remove unnecessary assignment statement in alloc_dev()
+fa81cbafbf5764ad5053512152345fab37a1fe18	block: Fix possible memory leak for rq_wb on add_disk failure
+d90db3b1c8676bc88b4309c5a571333de2263b8e	block: clear ->slave_dir when dropping the main slave_dir reference
+b90ecc0379eb7bbe79337b0c7289390a98752646	block: increment diskseq on all media change events
+1a721de8489fa559ff4471f73c58bb74ac5580d3	block: don't add or resize partition on the disk with GENHD_FL_NO_PART
+7777f47f2ea64efd1016262e7b59fab34adfb869	block: Move checking GENHD_FL_NO_PART to bdev_add_partition()
+-	Revert "block: Move checking GENHD_FL_NO_PART to bdev_add_partition()"
+-	Revert "block: don't add or resize partition on the disk with GENHD_FL_NO_PART"
+cebb1c2331c2af1b7f1c822ac672a7f77b54bd90	block: fix use-after-free of the disk in sync_bdevs()
+-	Revert "vfs: don't allow writes to swap files"
+-	loop: release the device index only after the disk is deleted
+-	scsi: sd: hold open_mutex when dropping partitions on media removal
+97d0fb239c041f5f99655af74812c3ab75cc4346	cred: add get_cred_rcu()
+c818c03b661cd769e035e41673d5543ba2ebda64	seccomp: Report number of loaded filters in /proc/$pid/status
+41525f56e2564c2feff4fb2824823900efb3a39f	fs: refactor ksys_umount
+-	fs: make path_umount() available to built-in code
+25ccd24ffd9119c452d711efa2604a7a0c35956e	fs: fix a struct path leak in path_umount
+a0a6df9afcaf439a6b4c88a3b522e3d05fdef46f	umount(2): move the flag validity checks first
+64bdc0244054f7d4bb621c8b4455e292f4e421bc	seccomp: Fix CONFIG tests for Seccomp_filters
+b4d8a58f8dcfcc890f296696cadb76e77be44b5f	seccomp: Fix setting loaded filter count during TSYNC
+b9069728a70c23dad00684eb994a3f5295f127cf	seccomp: document the "filter_count" field
+f83b4f8860046e0f5244eef35b25fc3e405d7fee	arm64/kprobes: set VM_FLUSH_RESET_PERMS on kprobe instruction pages
+10d5e97c1bf816facbc7c431c6caf47ee35fc1ed	arm64: use PAGE_KERNEL_ROX directly in alloc_insn_page
+a3a66c3822e03692ed7c5888e8f2d384cc698d34	vmalloc: fix the owner argument for the new __vmalloc_node_range callers
+-	drivers: import KernelSU-Next (legacy branch) into drivers/kernelsu
+-	kernelsu: pin the KernelSU-Next version in Kbuild
+-	kernelsu: sulog: treat the manual exec hook's argv as struct user_arg_ptr
+-	kernelsu: reset seccomp filter_count when dropping filters before 5.9
+-	kernelsu: add the manual hooks for KernelSU-Next (legacy)
+-	kernelsu: pkg_observer: pick the fsnotify API by feature, not version
+-	drivers: build KernelSU-Next
+-	arm64: configs: r8q: enable KernelSU-Next with manual hooks
+-	kernelsu: throne_tracker: also accept the manager bundled in /system
+-	kernelsu: accept the ROM's own manager signature
