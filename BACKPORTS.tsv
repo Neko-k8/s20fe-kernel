@@ -6131,3 +6131,4 @@ a3a66c3822e03692ed7c5888e8f2d384cc698d34	vmalloc: fix the owner argument for the
 -	arm64: configs: r8q: enable KernelSU-Next with manual hooks
 -	kernelsu: throne_tracker: also accept the manager bundled in /system
 -	kernelsu: accept the ROM's own manager signature
+-	kernelsu: accept manager certificates larger than 1 KiB
