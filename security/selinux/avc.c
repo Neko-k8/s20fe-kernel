@@ -767,10 +767,6 @@ static void avc_audit_post_callback(struct audit_buffer *ab, void *a)
 	}
 }
 
-#ifdef CONFIG_KSU_MANUAL_HOOK
-extern int ksu_handle_slow_avc_audit(u32 *tsid);
-#endif
-
 /* This is the slow part of avc audit with big stack footprint */
 noinline int slow_avc_audit(struct selinux_state *state,
 			    u32 ssid, u32 tsid, u16 tclass,
@@ -784,10 +780,6 @@ noinline int slow_avc_audit(struct selinux_state *state,
 		a = &stack_data;
 		a->type = LSM_AUDIT_DATA_NONE;
 	}
-
-#ifdef CONFIG_KSU_MANUAL_HOOK
-	ksu_handle_slow_avc_audit(&tsid);
-#endif
 
 	sad.tclass = tclass;
 	sad.requested = requested;
