@@ -9,6 +9,7 @@ subsystems brought forward from newer upstream Linux and the Android Common Kern
   with the compiler/atomic/KCSAN headers they depend on;
 - a large part of the block layer (blk-mq, bio, I/O schedulers, cgroup I/O control), the SCSI core,
   device mapper and the UFS driver brought forward towards upstream v5.10 (work in progress), and EROFS at v5.15;
+- KernelSU Next (legacy branch, manual hooks) built in; it accepts only the manager app bundled with the ROM;
 - a safety net for kernel updates: a panic early in an unconfirmed boot restarts into recovery instead of looping;
 - newer Qualcomm driver fixes, such as the GPU (KGSL) ioctl size check and FastRPC buffer overlap handling;
 - Rust support and the Rust binder driver, fanotify/inotify, BPF/BTF, UFS blk-mq with the SSG scheduler, and more.
