@@ -1,3 +1,12 @@
+# This tree carries KernelSU-Next as a plain directory inside the kernel
+# repository, so the git probe further down finds the kernel repository
+# and would fall back to version 1 / v0.0.1, which the manager rejects.
+# Pin the values of the imported commit (legacy e5f5ec998de8):
+# 30000 + 3038 (git rev-list --count) + 289 = 33327, tag v3.4.0-legacy.
+# Update both together with any re-import.
+KSU_VERSION_OVERRIDE := 33327
+KSU_VERSION_TAG_OVERRIDE := v3.4.0-legacy
+
 kernelsu-objs := core/init.o
 
 kernelsu-objs += compat/kernel_compat.o
