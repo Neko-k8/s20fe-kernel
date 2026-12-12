@@ -1774,7 +1774,7 @@ static inline bool may_mandlock(void)
 #include <linux/io_record.h>
 #endif
 
-static int path_umount(struct path *path, int flags)
+int path_umount(struct path *path, int flags)
 {
 	struct mount *mnt;
 	int retval;
