@@ -26,20 +26,26 @@
 #define SYSTEM_PACKAGES_LIST_PATH "/data/system/packages.list"
 #define SYSTEM_PACKAGES_LIST_TMP_PATH "/data/system/packages.list.tmp"
 
+/*
+ * The ROM ships the manager as a system app at this exact path. Its package
+ * keeps the same uid in packages.list when an update is installed into
+ * /data/app, so the /data/app search runs first and this path is only a
+ * fallback. The package name cannot be derived from this path the way it is
+ * for /data/app/<x>/<pkg>-<y>/base.apk, hence KSU_BUNDLED_MANAGER_PACKAGE
+ * (the default package of the BakaSU manager build).
+ */
+#define KSU_BUNDLED_MANAGER_PATH "/system/app/BakaSU/BakaSU.apk"
+#define KSU_BUNDLED_MANAGER_PACKAGE "com.resukisu.resukisu"
+
 struct uid_data {
     struct list_head list;
     u32 uid;
     char package[KSU_MAX_PACKAGE_NAME];
 };
 
-static void crown_manager(const char *apk, struct list_head *uid_data, u8 signature_index)
+static void crown_manager_pkg(const char *pkg, struct list_head *uid_data, u8 signature_index)
 {
-    char pkg[KSU_MAX_PACKAGE_NAME];
     struct uid_data *np;
-    if (get_pkg_from_apk_path(pkg, apk) < 0) {
-        pr_err("Failed to get package name from apk path: %s\n", apk);
-        return;
-    }
 
     pr_info("manager pkg: %s\n", pkg);
 
@@ -51,6 +57,18 @@ static void crown_manager(const char *apk, struct list_head *uid_data, u8 signat
             break;
         }
     }
+}
+
+static void crown_manager(const char *apk, struct list_head *uid_data, u8 signature_index)
+{
+    char pkg[KSU_MAX_PACKAGE_NAME];
+
+    if (get_pkg_from_apk_path(pkg, apk) < 0) {
+        pr_err("Failed to get package name from apk path: %s\n", apk);
+        return;
+    }
+
+    crown_manager_pkg(pkg, uid_data, signature_index);
 }
 
 #define DATA_PATH_LEN 384 // 384 is enough for /data/app/<package>/base.apk
@@ -240,6 +258,32 @@ void search_manager(const char *path, int depth, struct list_head *uid_data)
     }
 }
 
+// Fallback when the /data/app search did not crown a manager.
+static void search_bundled_manager(struct list_head *uid_data)
+{
+    char apk[] = KSU_BUNDLED_MANAGER_PATH;
+    u8 signature_index = 0;
+    struct path p;
+    int ret;
+
+    ret = kern_path(apk, 0, &p);
+    if (ret) {
+        if (ret != -ENOENT)
+            pr_err("stat bundled manager failed: %d (path=%s)\n", ret, apk);
+        return;
+    }
+    path_put(&p);
+
+    // same v2 signer certificate check as for /data/app
+    if (!is_manager_apk(apk, &signature_index)) {
+        pr_info("bundled manager %s: signature mismatch, ignored\n", apk);
+        return;
+    }
+    pr_info("Found bundled manager at path: %s\n", apk);
+
+    crown_manager_pkg(KSU_BUNDLED_MANAGER_PACKAGE, uid_data, signature_index);
+}
+
 static bool is_uid_exist(uid_t uid, char *package, void *data)
 {
     struct list_head *list = (struct list_head *)data;
@@ -351,6 +395,8 @@ void do_track_throne(void *data)
 
     pr_info("Searching for manager(s)...\n");
     search_manager("/data/app", 2, &uid_list);
+    if (!ksu_has_manager())
+        search_bundled_manager(&uid_list);
     pr_info("Manager search finished\n");
 
 prune:
