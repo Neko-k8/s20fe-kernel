@@ -27,16 +27,44 @@ static char manager_pkg[KSU_MAX_PACKAGE_NAME];
 
 #define SYSTEM_PACKAGES_LIST_PATH "/data/system/packages.list"
 
+/*
+ * The ROM ships the manager as a system app at this path (native libraries
+ * extracted next to it). Its package stays in packages.list with the same
+ * uid when an update is installed into /data/app, so the /data/app search
+ * runs first and this path is only a fallback. The package name cannot be
+ * derived from this path the way it is for /data/app/<x>/<pkg>-<y>/base.apk,
+ * hence KSU_BUNDLED_MANAGER_PACKAGE.
+ */
+#define KSU_BUNDLED_MANAGER_PATH "/system/app/KernelSUNext/KernelSUNext.apk"
+#ifdef KSU_MANAGER_PACKAGE
+#define KSU_BUNDLED_MANAGER_PACKAGE KSU_MANAGER_PACKAGE
+#else
+#define KSU_BUNDLED_MANAGER_PACKAGE "com.rifsxd.ksunext"
+#endif
+
 struct uid_data {
 	struct list_head list;
 	u32 uid;
 	char package[KSU_MAX_PACKAGE_NAME];
 };
 
-static void crown_manager(const char *apk, struct list_head *uid_data)
+static void crown_manager_pkg(const char *target_pkg, struct list_head *uid_data)
 {
 	struct list_head *list = (struct list_head *)uid_data;
 	struct uid_data *np;
+
+	list_for_each_entry (np, list, list) {
+		if (strncmp(np->package, target_pkg, KSU_MAX_PACKAGE_NAME) == 0) {
+			pr_info("Crowning manager: %s(uid=%d)\n", target_pkg, np->uid);
+			strscpy(manager_pkg, target_pkg, sizeof(manager_pkg));
+			ksu_set_manager_appid(np->uid);
+			break;
+		}
+	}
+}
+
+static void crown_manager(const char *apk, struct list_head *uid_data)
+{
 	const char *target_pkg;
 
 #ifdef KSU_MANAGER_PACKAGE
@@ -59,14 +87,7 @@ static void crown_manager(const char *apk, struct list_head *uid_data)
 	target_pkg = pkg;
 #endif
 
-	list_for_each_entry (np, list, list) {
-		if (strncmp(np->package, target_pkg, KSU_MAX_PACKAGE_NAME) == 0) {
-			pr_info("Crowning manager: %s(uid=%d)\n", target_pkg, np->uid);
-			strscpy(manager_pkg, target_pkg, sizeof(manager_pkg));
-			ksu_set_manager_appid(np->uid);
-			break;
-		}
-	}
+	crown_manager_pkg(target_pkg, uid_data);
 }
 
 struct data_path {
@@ -261,6 +282,32 @@ void search_manager(const char *path, int depth, struct list_head *uid_data)
 	}
 }
 
+// Fallback when the /data/app search did not crown a manager.
+static void search_bundled_manager(struct list_head *uid_data)
+{
+	char apk[] = KSU_BUNDLED_MANAGER_PATH;
+	struct path p;
+	int ret;
+
+	ret = kern_path(apk, 0, &p);
+	if (ret) {
+		if (ret != -ENOENT)
+			pr_err("stat bundled manager failed: %d (path=%s)\n", ret, apk);
+		return;
+	}
+	path_put(&p);
+
+	if (!is_manager_apk(apk)) {
+		pr_info("bundled manager %s: signature mismatch, ignored\n", apk);
+		return;
+	}
+	pr_info("Found bundled manager at path: %s\n", apk);
+
+	crown_manager_pkg(KSU_BUNDLED_MANAGER_PACKAGE, uid_data);
+	if (ksu_is_manager_appid_valid())
+		strscpy(cached_manager_apk_path, apk, sizeof(cached_manager_apk_path));
+}
+
 static bool is_uid_exist(uid_t uid, char *package, void *data)
 {
 	struct list_head *list = (struct list_head *)data;
@@ -408,6 +455,8 @@ void track_throne(bool prune_only)
 		pr_info("Searching manager...\n");
 #endif
 		search_manager("/data/app", 2, &uid_list);
+		if (!ksu_is_manager_appid_valid())
+			search_bundled_manager(&uid_list);
 		pr_info("Search manager finished\n");
 	}
 
