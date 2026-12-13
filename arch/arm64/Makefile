@@ -49,6 +49,9 @@ $(warning Detected assembler with broken .inst; disassembly will be unreliable)
 endif
 
 KBUILD_CFLAGS	+= -mgeneral-regs-only
+# SM8250 CPU baseline (Cortex-A77 + Cortex-A55): ARMv8.2-A with CRC32, crypto,
+# RCpc, dot product and FP16. Deliberately not wrapped in cc-option.
+KBUILD_CFLAGS	+= -march=armv8.2-a+crc+crypto+rcpc+dotprod+fp16 -mtune=cortex-a55
 KBUILD_CFLAGS	+= $(compat_vdso) $(cc_has_k_constraint)
 KBUILD_CFLAGS	+= -fno-asynchronous-unwind-tables
 KBUILD_CFLAGS	+= $(call cc-disable-warning, psabi)
