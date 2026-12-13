@@ -6141,3 +6141,19 @@ a3a66c3822e03692ed7c5888e8f2d384cc698d34	vmalloc: fix the owner argument for the
 -	kernelsu: add the manual hooks for BakaSU
 -	arm64: configs: r8q: enable BakaSU with manual hooks
 -	drivers: build BakaSU
+9784d82db3eb3de7851e5a3f4a2481607de2452c	lib/crc32: make core crc32() routines weak so they can be overridden
+86d0dd34eafffbc76a81aba6ae2d71927d3835a8	arm64: cpufeature: add feature for CRC32 instructions
+7481cddf29ede204b475facc40e6f65459939881	arm64/lib: add accelerated crc32 routines
+598b7d41e544322c8c4f3737ee8ddf905a44175e	crypto: arm64/crc32 - remove PMULL based CRC32 driver
+efdb25efc7645b326cd5eb82be5feeabe167c24e	arm64/lib: improve CRC32 performance for deep pipelines
+ff98e20ef2081b8620dada28fc2d4fb24ca0abf2	lib/crc32.c: mark crc32_le_base/__crc32c_le_base aliases as __pure
+d2912cb15bdda8ba4a5dd73396ad62641af2f520	treewide: Replace GPLv2 boilerplate/reference with SPDX - rule 500
+3ac0f4526dfb80625f5c2365bccd85be68db93ef	arm64: lib: Use modern annotations for assembly functions
+30218da5974ceb29c913e53296577526cb742a7e	arm64: lib: Consistently enable crc32 extension
+163a4e7fa73c3a617217e559eb5a9b58f1878bc7	lib/crc32: remove unneeded casts
+5cb29be47d44d6090f1cdc21f439439dc43b471f	lib/crc32: Make crc32_be weak for arch override
+1b3dce8b8ab30bb9f1401acefa08a47dc46f0813	lib/crc32test: correct printed bytes count
+5f2f5eaa3e373c3a07a4f3552fe13d9cde5e23e5	arm64: lib: accelerate crc32_be
+-	arm64: build kernel C code for the SM8250 CPU baseline
+-	arm64: build kernel Rust code for the SM8250 CPU baseline
+-	arm64: configs: r8q: raise the kernel log buffer to 4 MiB
