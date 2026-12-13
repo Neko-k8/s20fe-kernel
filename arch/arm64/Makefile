@@ -63,6 +63,13 @@ else
 KBUILD_RUSTFLAGS += --target=aarch64-unknown-none -Ctarget-feature="-neon"
 endif
 
+# Same SM8250 integer baseline for Rust: LSE, RCpc and CRC32, tuned for Cortex-A55.
+# No architecture-version feature (+v8.2a): in LLVM it implies FP/SIMD, which the
+# kernel must not use; -neon,-fp-armv8 come last so nothing turns them back on.
+# Rust atomics are compiler generated and, unlike the C ones, are not patched to
+# LSE at boot, so without this they stay load/store-exclusive loops.
+KBUILD_RUSTFLAGS += -Ctarget-feature=+lse,+rcpc,+crc,-neon,-fp-armv8 -Ztune-cpu=cortex-a55
+
 KBUILD_CFLAGS	+= $(call cc-option,-mabi=lp64)
 KBUILD_AFLAGS	+= $(call cc-option,-mabi=lp64)
 
