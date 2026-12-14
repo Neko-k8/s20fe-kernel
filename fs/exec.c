@@ -1947,12 +1947,6 @@ static int exec_binprm(struct linux_binprm *bprm)
 	return 0;
 }
 
-#ifdef CONFIG_KSU_MANUAL_HOOK
-__attribute__((hot))
-extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr,
-				void *argv, void *envp, int *flags);
-#endif
-
 /*
  * sys_execve() executes a new program.
  */
@@ -2040,10 +2034,6 @@ static int do_execveat_common(int fd, struct filename *filename,
 	struct linux_binprm *bprm;
 	int retval;
 
-#ifdef CONFIG_KSU_MANUAL_HOOK
-	/* argv/envp are passed as struct user_arg_ptr * */
-	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
-#endif
 	if (IS_ERR(filename))
 		return PTR_ERR(filename);
 
