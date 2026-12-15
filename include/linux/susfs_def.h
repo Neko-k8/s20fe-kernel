@@ -8,15 +8,6 @@
 #include <linux/version.h> // We need check kernel version.
 #include <linux/cred.h>
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 7, 0)
-#define d_in_lookup(dentry) (0)
-#define d_lookup_done(dentry) do {} while (0)
-#endif // to support 4.4 and older kernel
-
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 7, 0)
-#define GFP_KERNEL_ACCOUNT GFP_KERNEL
-#endif // to support 4.4 and older kernel
-
 /********/
 /* ENUM */
 /********/
@@ -149,19 +140,6 @@ u32 cookie, struct fsnotify_iter_info *iter_info)
 int name(struct fsnotify_group *group, struct inode *inode, u32 mask,  \
 const void *data, int data_type, susfs_fname_t file_name,       \
 u32 cookie, struct fsnotify_iter_info *iter_info)
-#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)
-#define SUSFS_DECL_FSNOTIFY_OPS(name)                                            \
-int name(struct fsnotify_group *group, struct inode *inode,            \
-struct fsnotify_mark *inode_mark,                             \
-struct fsnotify_mark *vfsmount_mark, u32 mask,                \
-const void *data, int data_type, susfs_fname_t file_name,       \
-u32 cookie, struct fsnotify_iter_info *iter_info)
-#else
-#define SUSFS_DECL_FSNOTIFY_OPS(name)                                            \
-int name(struct fsnotify_group *group, struct inode *inode,            \
-struct fsnotify_mark *inode_mark,                             \
-struct fsnotify_mark *vfsmount_mark, u32 mask, void *data,    \
-int data_type, susfs_fname_t file_name, u32 cookie)
 #endif
 
 static inline bool susfs_is_current_app_uid(void) {
@@ -194,11 +172,7 @@ static inline void susfs_clear_current_proc_umounted_for_zygote_next(void) {
 
 static inline bool susfs_is_current_proc_umounted_app(void) {
 	return (likely(test_thread_flag(TIF_PROC_UMOUNTED)) &&
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)
 			__kuid_val(current_uid()) >= 10000);
-#else
-			current_uid().val >= 10000);
-#endif
 }
 
 static inline bool susfs_is_current_proc_no_su(void) {

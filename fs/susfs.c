@@ -26,9 +26,6 @@
 #include <linux/limits.h>
 #include <linux/rcupdate.h>
 #include <linux/string.h>
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-#include <linux/vmalloc.h> // For compatibility with older kernels
-#endif
 #include <linux/hash.h>
 #include <linux/susfs.h>
 #include "fuse/fuse_i.h"
@@ -37,42 +34,16 @@
 #include "sdcardfs/sdcardfs.h"
 #endif
 
-#ifdef SUSFS_KERNEL_READ_NEW
 static inline int susfs_kernel_read(struct file *fp, void *buf, size_t size, loff_t *pos)
 {
 	return kernel_read(fp, buf, size, pos);
 }
-#else
-static inline int susfs_kernel_read(struct file *fp, void *buf, size_t size, loff_t *pos)
-{
-	return kernel_read(fp, *pos, buf, size);
-}
-#endif
 
 extern bool susfs_is_current_ksu_domain(void);
 extern void setup_selinux(const char *domain, struct cred *cred);
 extern struct cred *ksu_cred;
 extern int susfs_get_non_sus_mnt_id_from_mnt(struct mount *orig_mnt);
 extern struct vfsmount *susfs_get_non_sus_vfsmnt_from_vfsmnt(struct vfsmount *vfsmnt);
-
-/*
- * kvmalloc() was introduced in v4.12. 4.4 / 4.9 do not have it, but they do
- * have kvfree(), so only kvmalloc() needs a fallback here.
- */
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-static inline void *susfs_kvmalloc(size_t size, gfp_t flags)
-{
-	gfp_t kmalloc_flags = flags;
-	void *p;
-
-	if (size > PAGE_SIZE)
-		kmalloc_flags |= __GFP_NOWARN | __GFP_NORETRY;
-	p = kmalloc(size, kmalloc_flags);
-	if (!p)
-		p = (flags & __GFP_ZERO) ? vzalloc(size) : vmalloc(size);
-	return p;
-}
-#endif
 
 #ifdef CONFIG_KSU_SUSFS_ENABLE_LOG
 DEFINE_STATIC_KEY_TRUE(susfs_is_log_enabled);
@@ -706,11 +677,7 @@ void susfs_set_sus_path_uid_filter(void __user **user_info) {
 	int err = 0;
 	static bool is_uid_filter_set_before = false;
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-	info = susfs_kvmalloc(sizeof(*info), GFP_KERNEL | __GFP_ZERO);
-#else
 	info = kvmalloc(sizeof(*info), GFP_KERNEL | __GFP_ZERO);
-#endif
 	if (!info) {
 		err = -ENOMEM;
 		goto out_copy_to_user;
@@ -740,11 +707,7 @@ void susfs_set_sus_path_uid_filter(void __user **user_info) {
 	* The app names are stored as they are, so that the uids of the apps can
 	* be resolved again later on, when the apps are installed or uninstalled.
 	*/
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-	new_app_strings = susfs_kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#else
 	new_app_strings = kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#endif
 	if (!new_app_strings) {
 		err = -ENOMEM;
 		goto out_copy_to_user;
@@ -842,11 +805,7 @@ static int susfs_sus_path_app_strings_worker(void *data) {
 	mutex_lock(&susfs_mutex_lock_sus_path_uid_filter);
 	if (susfs_sus_path_app_strings) {
 		app_str_len = strlen(susfs_sus_path_app_strings);
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-		app_strings = susfs_kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#else
 		app_strings = kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#endif
 		if (app_strings)
 			memcpy(app_strings, susfs_sus_path_app_strings, app_str_len + 1);
 	}
@@ -2121,11 +2080,7 @@ void susfs_set_priority_uid_filter(void __user **user_info) {
 	int err = 0;
 	static bool is_uid_filter_set_before = false;
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-	info = susfs_kvmalloc(sizeof(*info), GFP_KERNEL | __GFP_ZERO);
-#else
 	info = kvmalloc(sizeof(*info), GFP_KERNEL | __GFP_ZERO);
-#endif
 	if (!info) {
 		err = -ENOMEM;
 		goto out_copy_to_user;
@@ -2155,11 +2110,7 @@ void susfs_set_priority_uid_filter(void __user **user_info) {
 	 * The app names are stored as they are, so that the uids of the apps can
 	 * be resolved again later on, when the apps are installed or uninstalled.
 	 */
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-	new_app_strings = susfs_kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#else
 	new_app_strings = kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#endif
 	if (!new_app_strings) {
 		err = -ENOMEM;
 		goto out_copy_to_user;
@@ -2257,11 +2208,7 @@ static int susfs_priority_app_strings_worker(void *data) {
 	mutex_lock(&susfs_mutex_lock_priority_uid_filter);
 	if (susfs_priority_app_strings) {
 		app_str_len = strlen(susfs_priority_app_strings);
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
-		app_strings = susfs_kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#else
 		app_strings = kvmalloc(app_str_len + 1, GFP_KERNEL | __GFP_ZERO);
-#endif
 		if (app_strings)
 			memcpy(app_strings, susfs_priority_app_strings, app_str_len + 1);
 	}
@@ -2624,19 +2571,9 @@ static int add_mark_on_inode(struct inode *inode, u32 mask,
 		return -ENOMEM;
 
 /* From KernelSU */
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 18, 0)
 	fsnotify_init_mark(m, susfs_fsnotify_group);
 	m->mask = mask;
 	ret = fsnotify_add_inode_mark(m, inode, 0);
-#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)
-	fsnotify_init_mark(m, susfs_fsnotify_group);
-	m->mask = mask;
-	ret = fsnotify_add_mark(m, inode, NULL, 0);
-#else
-	fsnotify_init_mark(m, m_free);
-	m->mask = mask;
-	ret = fsnotify_add_mark(m, susfs_fsnotify_group, inode, NULL, 0);
-#endif
 
 	/* Drop caller's initial reference; group/connector holds its own on success. */
 	fsnotify_put_mark(m);
