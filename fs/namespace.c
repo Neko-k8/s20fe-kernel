@@ -81,6 +81,9 @@ static DEFINE_IDA(mnt_group_ida);
 
 /* Don't allow confusion with old 32bit mount ID */
 static atomic64_t mnt_id_ctr = ATOMIC64_INIT(1ULL << 32);
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+static atomic64_t sus_mnt_id_ctr = ATOMIC64_INIT(0);
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
 
 static struct hlist_head *mount_hashtable __read_mostly;
 static struct hlist_head *mountpoint_hashtable __read_mostly;
@@ -283,6 +286,11 @@ static struct mount *susfs_alloc_unshare_ksu_vfsmnt(const char *name, int old_mn
 
 	if (mnt) {
 		mnt->mnt_id = old_mnt_id;
+		// - Do not inc the original mnt_id_ctr, instead, we do
+		//   "atomic64_read(&mnt_id_ctr) + atomic64_inc_return(&sus_mnt_id_ctr);"
+		// - It will not do any harm for now even if the next few legit mounts
+		//   collide with the same mnt_id_unique as the previous sus mounts.
+		mnt->mnt_id_unique = atomic64_read(&mnt_id_ctr) + atomic64_inc_return(&sus_mnt_id_ctr);
 
 		if (name) {
 			mnt->mnt_devname = kstrdup_const(name,
@@ -338,6 +346,11 @@ static struct mount *susfs_alloc_non_unshare_ksu_vfsmnt(const char *name)
 			goto out_free_cache;
 
 		mnt->mnt_id = res;
+		// - Do not inc the original mnt_id_ctr, instead, we do
+		//   "atomic64_read(&mnt_id_ctr) + atomic64_inc_return(&sus_mnt_id_ctr);"
+		// - It will not do any harm for now even if the next few legit mounts
+		//   collide with the same mnt_id_unique as the previous sus mounts.
+		mnt->mnt_id_unique = atomic64_read(&mnt_id_ctr) + atomic64_inc_return(&sus_mnt_id_ctr);
 
 		if (name) {
 			mnt->mnt_devname = kstrdup_const(name,
@@ -4039,6 +4052,21 @@ int susfs_get_non_sus_mnt_id_from_mnt(struct mount *orig_mnt) {
 	mnt_id = mnt->mnt_id;
 	unlock_mount_hash();
 	return mnt_id;
+}
+
+/* - To retrieve the non sus mnt_id_unique from mount */
+u64 susfs_get_non_sus_mnt_id_unique_from_mnt(struct mount *orig_mnt) {
+	struct mount *mnt = orig_mnt;
+	u64 mnt_id_unique;
+
+	if (mnt->mnt_id < DEFAULT_KSU_MNT_ID)
+		return mnt->mnt_id_unique;
+
+	lock_mount_hash();
+	for (; mnt && mnt->mnt_parent && mnt != mnt->mnt_parent && mnt->mnt_id >= DEFAULT_KSU_MNT_ID; mnt = mnt->mnt_parent) { }
+	mnt_id_unique = mnt->mnt_id_unique;
+	unlock_mount_hash();
+	return mnt_id_unique;
 }
 
 /* - To retrieve the non sus vfsmount from vfsmount, takes a reference on &mnt->mnt and mnt->mnt.mnt_root */

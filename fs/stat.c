@@ -41,6 +41,10 @@ extern void susfs_sus_kstat_spoof_generic_fillattr(struct inode *inode, struct k
 #include "internal.h"
 #include "mount.h"
 
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+extern u64 susfs_get_non_sus_mnt_id_unique_from_mnt(struct mount *orig_mnt);
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+
 /**
  * generic_fillattr - Fill in the basic attributes from the inode struct
  * @inode: Inode to use as the source
@@ -305,11 +309,14 @@ orig_flow:
 #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 	if (stat->result_mask & (STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT)) {
 		stat->result_mask &= ~(STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT);
-		if (!(request_mask & STATX_MNT_ID_UNIQUE)) {
+		if (request_mask & STATX_MNT_ID_UNIQUE) {
+			stat->mnt_id = susfs_get_non_sus_mnt_id_unique_from_mnt(real_mount(path.mnt));
+			stat->result_mask |= STATX_MNT_ID_UNIQUE;
+		} else {
 			/* stat->mnt_id was spoofed by vfs_getattr_nosec() */
 			stat->result_mask |= STATX_MNT_ID;
-			goto bypass_orig_flow;
 		}
+		goto bypass_orig_flow;
 	}
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 	if (request_mask & STATX_MNT_ID_UNIQUE) {
