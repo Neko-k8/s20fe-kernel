@@ -6157,3 +6157,204 @@ d2912cb15bdda8ba4a5dd73396ad62641af2f520	treewide: Replace GPLv2 boilerplate/ref
 -	arm64: build kernel C code for the SM8250 CPU baseline
 -	arm64: build kernel Rust code for the SM8250 CPU baseline
 -	arm64: configs: r8q: raise the kernel log buffer to 4 MiB
+-	arm64: configs: r8q: build the Samsung LSI NFC/eSE drivers again for G781B
+-	arm64: dts: kona-v2: add 670 and 750 MHz GPU levels
+96d4f267e40f9509e8a66e2b39e8b95655617693	Remove 'type' argument from access_ok() function
+4caf4ebfe4cf0ea262eb9e829bb254a6a6d58acc	Fix access_ok() fallout for sparc32 and powerpc
+9f79b78ef74436c7507bac6bfb7b8b989263bccb	Convert filldir[64]() from __put_user() to unsafe_put_user()
+c512c69187197fe08026cb5bbe7b9709f4f89b73	uaccess: implement a proper unsafe_copy_to_user() and switch filldir over to it
+2c6b7bcd747201441923a0d3062577a8d1fbd8f8	readdir: be more conservative with directory entry names
+3c2659bd1db81ed6a264a9fc6262d51667d655ad	readdir: make user_access_begin() use the real access range
+41cd780524674082b037e7c8461f90c5e42103f0	uaccess: Selectively open read or write user access
+391b7461d4a14e8dbe1b815ec15e3ee0daf00342	switch readdir(2) to unsafe_copy_dirent_name()
+82af599b7036587d4921e9576ba6975910f1397d	readdir.c: get compat_filldir() more or less in sync with filldir()
+5fb1514164de20ddb21886ffceda4cb54d6538f6	readdir.c: get rid of the last __put_user(), drop now-useless access_ok()
+999a22890cb183b918e4372395d24426a755cef2	uaccess: Add user_read_access_begin/end and user_write_access_begin/end
+55e6074e3fa67e1fb9ec140904db7e6cae6eda4b	umh: Stop calling do_execve_file
+25cf336de51b51a3e440e1893751f9532095eff0	exec: Remove do_execve_file
+9746c9be0bb5860592e048468b37974be4c59d44	exec: Remove unnecessary spaces from binfmts.h
+0a8f36eb48f64006dde86e2a58230d5a599eef7d	exec: Factor out alloc_bprm
+60d9ad1d1d7f15964d23f6e71a7adcf1bde0e18e	exec: Move initialization of bprm->filename into alloc_bprm
+655c16a8ce9c15842547f40ce23fd148aeccc074	exec: separate MM_ANONPAGES and RLIMIT_STACK accounting
+986db2d14a6dca6456b63b4f5c410ae2aab4ec9d	exec: simplify the copy_strings_kernel calling convention
+762a3af6faa0682e5b30b67b1db156c7df55f2c7	exec: open code copy_string_kernel
+f18ac551e5035a52fd8edadc45e0f8eb4cec8d3e	exec: Move bprm_mm_init into alloc_bprm
+0c9cdff054aec0836bb38a449e860793849c3f84	exec: Factor bprm_execve out of do_execve_common
+d8b9cd549ecf0f3dc8da42ada5f0ce73e8ed5f1e	exec: Factor bprm_stack_limits out of prepare_arg_pages
+be619f7f063a49c656f620a46af4f8ea3e759e91	exec: Implement kernel_execve
+3d13f313ce4c34c524ccc37986fe77172f601ff3	uaccess: add force_uaccess_{begin,end} helpers
+fe81417596fa8b6577fedb7e206ff3e4c7015c13	exec: use force_uaccess_begin during exec and exit
+db19c91c3b75cf8ece3ffd92a4e84a306a7547b0	exec: change uselib(2) IS_SREG() failure to EACCES
+633fb6ac39801514613fbe050db6abdc3fe744d5	exec: move S_ISREG() check earlier
+0fd338b2d2cdf827091ae819ae90ad760b94ad0c	exec: move path_noexec() check earlier
+fc4177be963dccad73b98d7db3a8a38911f952b7	exec: restore EACCES of S_ISDIR execve()
+67314ec7b0250290cc85eaa7a2f88a8ddb9e8547	RISC-V: Request newstat syscalls
+27f8899d6002e11a6e2d995e29b8deab5aa9cc25	riscv: add asm/unistd.h UAPI header
+801e523796004a3aaeae7dfc83fe81888f055287	fs: move generic stat response attr handling to vfs_getattr_nosec
+3934e36f6099e6277db33f433fe135c6644e8ac2	fs: make two stat prep helpers available
+581701b7efd60ba13d8a7eed60cbdd7fefaf6696	uapi: deprecate STATX_ALL
+761e28fa270a3cc0f2ae9a0f4f778239b91a9df2	statx: don't clear STATX_ATIME on SB_RDONLY
+fa2fcf4f1df1559a0a4ee0f46915b496cc2ebf60	statx: add mount ID
+80340fe3605c0e78cfe496c3b3878be828cfdbfe	statx: add mount_root
+0018784fc84f636d473a0d2a65a34f9d01893c0a	statx: allow system call to be invoked from io_uring
+6f88cc176a3358c54bb6c38c8afee3f3a42faf54	statx: hide interfaces no longer used by io_uring
+712b2698e4c024b561694cbcc1abba13eb0fd9ce	fs/stat: Define DAX statx attribute
+da9aa5d96bfe49e903ce2bc01cfb8a776c2619e9	fs: remove vfs_statx_fd
+09f1bde4017e9c34749da2918b3926799c77bce8	fs: move vfs_fstatat out of line
+b3f0515004a5ee41d65218303804bd57fdda027e	fs: remove vfs_stat_set_lookup_flags
+f2d077ff1b5c17008cff5dc27e7356a694e55462	fs: remove KSTAT_QUERY_FLAGS
+72d1249e2ffdbc344e465031ec5335fa3489d62e	uapi: fix statx attribute value overlap for DAX & MOUNT_ROOT
+-	cam_ois: use AT_STATX_SYNC_TYPE instead of KSTAT_QUERY_FLAGS
+59347d9982411d6f4cef831dbbc7a338c5f9119d	libfs: fix kernel-doc for mnt_userns
+5afa7e8b70d65819245fece61a65fd753b4aae33	fs: fix reporting supported extra file attributes for statx()
+4f911138c8da94bcff84f1d093d28e378703c43f	fs: add generic helper for filling statx attribute flags
+91ef658fb8b82837f94ea0d45d14b5b2d2541e70	namei: ignore ERR/NULL names in putname()
+1b6fe6e0dfecf8c82a64fb87148ad9333fa2f62e	io-uring: Make statx API stable
+f18ed30db299458f809aec55bf1800dbeebeb953	fs: stat: compat: Add __ARCH_WANT_COMPAT_STAT
+825cf206ed510c4a1758bef8957e2b039253e2e3	statx: add direct I/O alignment information
+4a2dcc35911324d6fcde09b1760cf4f2962699ef	block: introduce bdev_dma_alignment helper
+2d985f8c6b91b5007a16e640bb9c038c5fb2839b	vfs: support STATX_DIOALIGN on block devices
+a1175d6b1bdaf4f74eda47ab18eb44194f9cb796	vfs: plumb i_version handling into struct kstat
+9013c51c630ac5a046aa2d51d67e966b6185f1cd	vfs: mostly undo glibc turning 'fstat()' into 'fstatat(AT_EMPTY_PATH)'
+42aadec8c739727fce8e2c1ee71e72cb0f82ed3f	stat: remove no-longer-used helper macros
+cbc06310c36f73a5f3b0c6f0d974d60cf66d816b	xfs: reinstate the old i_version counter as STATX_CHANGE_COOKIE
+8a924db2d7b5eb69ba08b1a0af46e9f1359a9bdf	fs: Pass AT_GETATTR_NOSEC flag to getattr interface function
+98d2b43081972abeb5bb5a087bc3e3197531c46e	add unique mount ID
+56c94c626785001dbb683312725b7d87c6ec6a91	namespace: extract show_path() helper
+95f567f81e43a1bcb5fbf0559e55b7505707300d	fs: Simplify getattr interface function checking AT_GETATTR_NOSEC flag
+777d0961ff95b26d5887fdae69900374364976f3	fs: move the bdex_statx call to vfs_getattr_nosec
+57d4657716aca81ef4d7ec23e8123d26e3d28954	audit: ignore fcaps on umount
+f1fffbd44722cec9b8dd54d5cc86bd081ce39217	linux/fs.h: move member alignment check next to definition of struct filename
+fdb2410f7702f25f82804a261f90ad03422bd2c3	ima: define ima_post_create_tmpfile() hook and add missing call
+75f2d86b20bf6aec0392d6dd2ae3ffff26d2ae0e	fs: VALIDATE_FS_PARSER should default to n
+ff0ebee239ce3461cab68ebb8e1a359fc34329de	filename_lookup(): audit_inode() argument is always 0
+39145f5f0cc924b494ad55a2bc9c1b4969b5a038	filename_mountpoint(): make LOOKUP_NO_EVAL unconditional there
+c9b07eab0c8760bdd4cf8624c482ee145a322a3b	audit_inode(): switch to passing AUDIT_INODE_...
+fbb7d9d56d167247f2eb7261038385cab1073c37	kill LOOKUP_NO_EVAL, don't bother including namei.h from audit.h
+6b61aed06a3b0eb8e8d49142ddd1e101a064444d	namei.h: get the comments on LOOKUP_... in sync with reality
+ce6595a28a15c874aee374757dcd08f537d7b24d	kill the last users of user_{path,lpath,path_dir}()
+ee594bfff389aa9105f713135211c0da736e5698	fs/namei.c: new helper - legitimize_root()
+84a2bd39405ffd5fa6d6d77e408c5b9210da98de	fs/namei.c: keep track of nd->root refcount status
+245d73698ed7abdc7e520dfa38048bb80ce89571	audit: Report suspicious O_CREAT usage
+d41efb522e902364ab09c782d511c1bedc388ddd	fs/namei.c: pull positivity check into follow_managed()
+2fa6b1e01a9b1a54769c394f06cd72c3d12a2d48	fs/namei.c: fix missing barriers when checking positivity
+c64cd6e34ea340adbb2a0a2f99cc884b96dcdca5	reimplement path_mountpoint() with less magic
+508c8772760d4ef9c1a044519b564710c3684fc5	fix autofs regression caused by follow_managed() changes
+1bc82070fa2763bdca626fa8bde72b35f11e8960	namei: allow nd_jump_link() to produce errors
+740a16782750a5b6c7d1609a9c09641ce6753ea6	namei: allow set_root() to produce errors
+278121417a72d87fb29dd8c48801f80821e8f75a	namei: LOOKUP_NO_SYMLINKS: block symlink resolution
+4b99d4996979d582859c5a49072e92de124bf691	namei: LOOKUP_NO_MAGICLINKS: block magic-link resolution
+72ba29297e1439efaa54d9125b866ae9d15df339	namei: LOOKUP_NO_XDEV: block mountpoint crossing
+adb21d2b526f7f196b2f3fdca97d80ba05dd14a0	namei: LOOKUP_BENEATH: O_BENEATH-like scoped resolution
+8db52c7e7ee1bd861b6096fcafc0fe7d0f24a994	namei: LOOKUP_IN_ROOT: chroot-like scoped resolution
+ab87f9a56c8ee9fa6856cb13d8f2905db913baae	namei: LOOKUP_{IN_ROOT,BENEATH}: permit limited ".." resolution
+8f11538ebe984e5434eeda4c7183d165cddb5936	do_add_mount(): lift lock_mount/unlock_mount into callers
+26df6034fdb211857e069e7b07d25a368da646df	fix automount/automount race properly
+25e195aa1e607f129ab912d29fcfc79239703307	follow_automount(): get rid of dead^Wstillborn code
+1c9f5e06a613cc48608db1a4207b8bd5ebe70a81	follow_automount() doesn't need the entire nameidata
+31d1726d7250021c66c9f16d8a128444676db782	make build_open_flags() treat O_CREAT | O_EXCL as implying O_NOFOLLOW
+bd7c4b508344680c843e2d2436d56b9fc8aedc9d	handle_mounts(): start building a sane wrapper for follow_managed()
+239eb983383b1b140e588fe8f1c7d1ce953285f6	atomic_open(): saner calling conventions (return dentry on success)
+da5ebf5aa676c4106d1e7032d22679831cb6ba72	lookup_open(): saner calling conventions (return dentry on success)
+e73cabff591706d7eb643d4c6981a236cb9d76ff	do_last(): collapse the call of path_to_nameidata()
+db3c9ade50b1f210c750886c23ba40dbf44b2bc8	handle_mounts(): pass dentry in, turn path into a pure out argument
+b023e1728bec6dbf0c6a7e2145e2cd025c89cd55	lookup_fast(): consolidate the RCU success case
+c153007b7b7a65bb99c19eb1a72cebda5aa26a5e	teach handle_mounts() to handle RCU mode
+20e343571cefe31b3dba3e61c9b057781fbce40a	lookup_fast(): take mount traversal into callers
+56676ec390194930f7504cd84d494c221861bd7f	step_into() callers: dismiss the symlink earlier
+aca2903eefd0f8a3ba672f985182f899b425ca24	new step_into() flag: WALK_NOFOLLOW
+cbae4d12eeee6b002a1252c4c45213651e8f4b55	fold handle_mounts() into step_into()
+161aff1d93abf0e5b5e9dbca88928998c155f677	LOOKUP_MOUNTPOINT: fold path_mountpointat() into path_lookupat()
+a9dc1494a78291bba3bfd427d90024659c942803	expand the only remaining call of path_lookup_conditional()
+43679723d27f5173a01fc343fb8bf61be5ae04ed	merging pick_link() with get_link(), part 1
+1ccac622f9da58a113f9c5b8c9d07d76b60bc555	merging pick_link() with get_link(), part 2
+40fcf5a931af901198fcfb23a50354e54e1fa7a6	merging pick_link() with get_link(), part 3
+92d270165cffb57a91e036bea2f4d6f2f8522cf1	merging pick_link() with get_link(), part 4
+b0417d2c729891eb2566d58a6d63b61a1ff38141	merging pick_link() with get_link(), part 5
+06708adb99e88d02556fb546b5c70ff8566bfce9	merging pick_link() with get_link(), part 6
+ad6cc4c338f4e5124c29971ea749073a697063a1	finally fold get_link() into pick_link()
+b4c0353693d22f9dcfa4757262dab0aab8376d19	sanitize handling of nd->last_type, kill LAST_BIND
+8c4efe22e7c4de1d44f624120a979e31e3a584b8	namei: invert the meaning of WALK_FOLLOW
+b1a819724074f96bfd41c8f7825c3974b91fe518	pick_link(): check for WALK_TRAILING, not LOOKUP_PARENT
+d8d4611a4f2dd6be8fe3ddb5cf8eea7f1dfe0787	link_path_walk(): simplify stack handling
+c108837e06b659fd1dd144c415a25b7ac339926b	namei: have link_path_walk() maintain LOOKUP_PARENT
+ea936aeb3ead0551945c85ff7a7d77d9a7259664	massage __follow_mount_rcu() a bit
+9deed3ebca244663530782631834e706a86a8c8f	new helper: traverse_mounts()
+6fb968cdf9d0bd66742ac73f3db268dcb0278ada	atomic_open(): return the right dentry in FMODE_OPENED case
+7be219b4dcd9c698a120726e48a52b96f554fd2c	atomic_open(): lift the call of may_open() into do_last()
+3ad5615a071f7c1c41b2e23b9ffde73b09499eb0	do_last(): merge the may_open() calls
+59e96e65833e05a9410327627d91ccef39392a25	do_last(): don't bother with keeping got_write in FMODE_OPENED case
+5a2d3edd8dad8c8870419c614e3a7449effe87cb	do_last(): rejoing the common path earlier in FMODE_{OPENED,CREATED} case
+8795e7d48288163ce29eb927240a0c32c40b4d54	do_last(): simplify the liveness analysis past finish_open_created
+973d4b73fbaf705f8fa5208234175606df0999e4	do_last(): rejoin the common path even earlier in FMODE_{OPENED,CREATED} case
+c981a4828125e4a5832a726761343cbff8810674	split the lookup-related parts of do_last() into a separate helper
+6b03f7edf43e3b284c023ab03aba6e5e7c5a7559	path_connected(): pass mount and dentry separately
+63b27720a476e99d3eaceee9d2246459ae0f6286	path_parent_directory(): leave changing path->dentry to callers
+a6a7eb7628cfa7e0e8f62e185502facc43bd2ce3	expand path_parent_directory() in its callers
+abc2c632e0cec6f76883d008c298e31cb3e2d242	follow_dotdot{,_rcu}(): lift switching nd->path to parent out of loop
+c9a0f75d81e3ffccb885f0069d45e065acc0349a	follow_dotdot{,_rcu}(): lift LOOKUP_BENEATH checks out of loop
+957dd41d88427f1f592d2287b179904087518021	move handle_dots(), follow_dotdot() and follow_dotdot_rcu() past step_into()
+7521f22b3ce2fa25e6301f5c7612fe1d698424b4	handle_dots(), follow_dotdot{,_rcu}(): preparation to switch to step_into()
+6dfd9fe54dfd615eb1dcb6a1281f3b5fddef190c	follow_dotdot{,_rcu}(): switch to use of step_into()
+c2df196876609e00d90909f51b7a3392dc8e377c	lift all calls of step_into() out of follow_dotdot/follow_dotdot_rcu
+12487f3067d8d68a90dd2fc0dbc2a287ae699236	follow_dotdot{,_rcu}(): massage loops
+efe772d6283b3672c0880b10fc4ceea69bc782ca	follow_dotdot_rcu(): be lazy about changing nd->path
+165200d6cb88a3cc1fdeb12e11e97fb96bf685d9	follow_dotdot(): be lazy about changing nd->path
+7ef482fa65513b18eed05a5c5f00413aad137810	helper for mount rootwards traversal
+2aa38470853a65dc9b1b4bd0989d34cd3fc57ebd	non-RCU analogue of the previous commit
+19f6028a01469276abe520c46a2c0ed0204e28d7	fs/namei.c: kill follow_mount()
+84f0cd9e83daa9a9c3e640f6d108e7e86edf0d86	pick_link(): pass it struct path already with normal refcounting rules
+c99687a03a78775f77d57fe9b07af4c8ec3dd03c	fold path_to_nameidata() into its only remaining caller
+aef9404d8cc3a5730dea74d05e9cb2e4c2b4a511	pick_link(): more straightforward handling of allocation failures
+49055906af51b59d50a34b18820f85cc7d085218	pick_link(): take reserving space on stack into a new helper
+4542576b79a680062dc344a8a6e79d34b4c91bf1	reserve_stack(): switch to __nd_alloc_stack()
+60ef60c7d7291d7cdc43661363cd05a5102e69f6	__nd_alloc_stack(): make it return bool
+0f705953012a753068b20016f55dc12d1f7e17e5	link_path_walk(): sample parent's i_uid and i_mode for the last component
+c5971b8c6354a95c9ee7eb722928af5000bac247	take post-lookup part of do_last() out of loop
+f7bb959d9623ddf9fe9cc44234c210051548ea18	open_last_lookups(): consolidate fsnotify_create() calls
+72287417abd16c42f1d1ea8d93ee60ba08022fc1	open_last_lookups(): don't abuse complete_walk() when all we want is unlazy
+b94e0b32c899914f045ddf05949517d64fd32499	open_last_lookups(): lift O_EXCL|O_CREAT handling into do_open()
+ff326a3299660e46d4eb8876b217fee38638281a	open_last_lookups(): move complete_walk() into do_open()
+d489cf9a3e88aafc6c9f55c36ff7bbca2c25d54a	atomic_open(): no need to pass struct open_flags anymore
+99a4a90c8e9337e364136393286544e3753673c3	lookup_open(): don't bother with fallbacks to lookup+create
+5bd73286d50fc242bbff1aaddb0e97c4527c9d78	fix a braino in legitimize_path()
+a3c751a50fe6bbe50eb7622a14b18b361804ee0c	vfs: allow unprivileged whiteout creation
+5fc475b749c72e0b3f3991b33a90d302f52ae746	vfs: do not do group lookup when not necessary
+63d72b93f2262900c8de74ad0f5a58e0d452c9d3	vfs: clean up posix_acl_permission() logic aroudn MAY_NOT_BLOCK
+e24ab0ef689de43649327f54cd1088f3dad25bb3	fs: push the getname from do_rmdir into the callers
+24fb33d40d60bd7d196400e7d5b26ff566fd98b7	fix breakage in do_rmdir()
+dab741e0e02bd3c4f5e2e97be74b39df2523fc6e	Add a "nosymfollow" mount option.
+e886663cfd029b64a1d8da7efae7014526d884e9	fs: make do_renameat2() take struct filename
+1a97d899ecbc4b60c8e8f9b41cde443510b5b1bf	Make sure that make_create_in_sticky() never sees uninitialized value of dir_mode
+1e8f44f159b31fe31ad2f40f96575b6ad6df2fe9	do_tmpfile(): don't mess with finish_open()
+26ddb45e13a3e09f5f5517a3c9d6510208181516	fs/namei.c: Remove unlikely of status being -ECHILD in lookup_fast()
+e36cffed20a324e116f329a94061ae30dd26fb51	fs: make unlazy_walk() error handling consistent
+ae66db45fd309fd1c6d4e846dfc8414dfec7d6ad	saner calling conventions for unlazy_child()
+6c6ec2b0a3e0381d886d531bd1471dfdb1509237	fs: add support for LOOKUP_CACHED
+eacd9aa8cedeb412842c7b339adbaa0477fdd5ad	fix handling of nd->depth on LOOKUP_CACHED failures in try_to_unlazy*
+7d01ef7585c07afaf487759a48486228cd065726	Make sure nd->path.mnt and nd->path.dentry are always valid pointers
+4f0ed93fb92d3528c73c80317509df3f800a222b	LOOKUP_MOUNTPOINT: we are cleaning "jumped" flag too late
+5f31c549382bcddbbd754c72c5433b19420d485d	path_overmount(): avoid false negatives
+691115c3513ec83edf68ba6575ae85630bc94b8b	vfs: require i_size <= SIZE_MAX in kernel_read_file()
+c22397888f1eed98cd59f0a88f2a5f6925f80e15	exec: make de_thread() freezable
+a72173ecfc6774cf2d55de9fb29421ce69e3428c	Revert "exec: make de_thread() freezable"
+08d405c8b845a4b871fa3606c9ebe0d0f3b74614	fs/: remove caller signal_pending branch predictions
+4addd2640fcaeb150b42a8a352b6c9d13d6c00af	exec: make prepare_bprm_creds static
+26e152252e92999b975fe935c666a090c46905f7	fs/exec.c: replace opencoded set_mask_bits()
+6eb3c3d0a52dca337e327ae8868ca1f44a712e02	exec: increase BINPRM_BUF_SIZE to 256
+a6231d1993367cf48a9c5f1adc295a5a8b1c5731	exec: move struct linux_binprm::buf
+d055b4fb4d165b06d912e7f846610d120c3bb9fb	pipe: Reduce #inclusion of pipe_fs_i.h
+47a2ebb7f5053387f5753b524f4920b9b829f922	execve: warn if process starts with executable stack
+901cff7cb96140a658a848a568b606ba764239bc	firmware_loader: load files from the mount namespace of init
+48304f7994d74ef8fddde3ff27ce41aa61453d39	exec: only build read_code when needed
+bce2b68b891af3dd02fdc1603786c1c28db8bfad	exec: use flush_icache_user_range in read_code
+-	Revert "kernelsu: add the manual hooks for BakaSU"
+-	add SUSFS 2.4.0 Inline Hook
+-	exec: add the KernelSU preinit hook to the SuSFS exec path
+-	fs: stat: spoof the statx mount ID of SuSFS kstat entries
+-	fs: namespace: give SuSFS mounts a unique mount ID
+-	fs: read_write: match the KernelSU sys_read hook prototype
+-	selinux: drop the KernelSU exemption from check_nnp_nosuid()
+-	susfs: drop compatibility branches for kernels older than 4.19
+-	arm64: r8q: list the SuSFS options and restore the KernelSU config lines
+-	kernelsu: tidy the SuSFS setresuid, reboot and input hooks

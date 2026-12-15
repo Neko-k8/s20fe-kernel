@@ -2,7 +2,7 @@
   <img src="../raito-kernel-banner.jpeg" alt="Raito Kernel 1.0.0" width="100%" />
 </p>
 
-# Kernel for Galaxy S20 FE Snapdragon (SM-G780G, r8q)
+# Kernel for Galaxy S20 FE Snapdragon (SM-G780G and SM-G781B, r8q)
 
 Kernel source of the One UI 9 / Android 17 build for the S20 FE: <https://github.com/YatogamiRaito/s20fe-oneui9>.
 
@@ -13,13 +13,19 @@ subsystems brought forward from newer upstream Linux and the Android Common Kern
   with the compiler/atomic/KCSAN headers they depend on;
 - a large part of the block layer (blk-mq, bio, I/O schedulers, cgroup I/O control), the SCSI core,
   device mapper and the UFS driver brought forward towards upstream v5.10 (work in progress), and EROFS at v5.15;
-- BakaSU (formerly ReSukiSU, a KernelSU fork; manual hooks) built in; it accepts only the manager app bundled with the ROM;
+- BakaSU (formerly ReSukiSU, a KernelSU fork) built in, with SuSFS 2.4.0 (hiding root from chosen apps, used through the
+  SuSFS module); it accepts only the manager app bundled with the ROM;
+- the VFS and exec code SuSFS hooks into brought forward: directory reading (v5.8), path lookup (v5.12), `bprm_execve`
+  (v5.9) and `statx` with mount ids (up to v6.8);
 - a safety net for kernel updates: a panic early in an unconfirmed boot restarts into recovery instead of looping;
+- built for the SM8250 CPU (ARMv8.2) with CRC32/CRC32C in hardware (backported from v4.20);
+- GPU levels at 670 and 750 MHz on the faster speed bins (stock voltages, no undervolting);
+- the SM-G781B's Samsung LSI NFC and eSE drivers, so one kernel serves both models;
 - newer Qualcomm driver fixes, such as the GPU (KGSL) ioctl size check and FastRPC buffer overlap handling;
 - Rust support and the Rust binder driver, fanotify/inotify, BPF/BTF, UFS blk-mq with the SSG scheduler, and more.
 
 [`BACKPORTS.tsv`](../BACKPORTS.tsv) lists every change on top of the UN1CA kernel base (`596368289cc3`, 4.19.325-cip136) in order:
-5615 upstream commits with their upstream commit id, and 543 local changes (`-`), such as adaptations, vendor-driver conversions
+5803 upstream commits with their upstream commit id, and 556 local changes (`-`), such as adaptations, vendor-driver conversions
 and configuration.
 
 ## Build
