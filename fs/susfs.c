@@ -1296,9 +1296,7 @@ out_spoof_kstat:
 				stat->blksize = entry->info.spoofed_blksize;
 			if (entry->info.flags & KSTAT_SPOOF_BLOCKS)
 				stat->blocks = entry->info.spoofed_blocks;
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
 			stat->mnt_id = entry->spoofed_mnt_id;
-#endif // #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
 			rcu_read_unlock();
 			return;
 		}

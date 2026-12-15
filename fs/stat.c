@@ -33,10 +33,6 @@ extern bool __ksu_is_allow_uid_for_current(uid_t uid);
 extern int ksu_handle_stat(int *dfd, struct filename **filename, int *flags);
 #endif // #ifdef CONFIG_KSU_SUSFS
 
-#ifdef CONFIG_KSU_SUSFS
-#include <linux/susfs_def.h>
-#endif // #ifdef CONFIG_KSU_SUSFS
-
 #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 extern bool susfs_is_inode_sus_kstat(struct inode *inode, bool *out_is_fuse);
 extern void susfs_sus_kstat_spoof_generic_fillattr(struct inode *inode, struct kstat *stat, u32 result_mask);
@@ -158,8 +154,16 @@ int vfs_getattr_nosec(const struct path *path, struct kstat *stat,
 		generic_fillattr(inode, stat);
 	}
 #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
-	if (sus_result_mask)
+	if (sus_result_mask) {
+		/*
+		 * Mark the result so that vfs_statx() keeps the spoofed mnt_id;
+		 * the real one is the fallback if no spoof entry matches. This is
+		 * done after ->getattr() since a filesystem may reset result_mask.
+		 */
+		stat->mnt_id = real_mount(path->mnt)->mnt_id;
+		stat->result_mask |= sus_result_mask;
 		susfs_sus_kstat_spoof_generic_fillattr(inode, stat, sus_result_mask);
+	}
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 
 	/*
@@ -298,6 +302,16 @@ orig_flow:
 
 	error = vfs_getattr(&path, stat, request_mask, flags);
 
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	if (stat->result_mask & (STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT)) {
+		stat->result_mask &= ~(STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT);
+		if (!(request_mask & STATX_MNT_ID_UNIQUE)) {
+			/* stat->mnt_id was spoofed by vfs_getattr_nosec() */
+			stat->result_mask |= STATX_MNT_ID;
+			goto bypass_orig_flow;
+		}
+	}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 	if (request_mask & STATX_MNT_ID_UNIQUE) {
 		stat->mnt_id = real_mount(path.mnt)->mnt_id_unique;
 		stat->result_mask |= STATX_MNT_ID_UNIQUE;
@@ -306,6 +320,9 @@ orig_flow:
 		stat->result_mask |= STATX_MNT_ID;
 	}
 
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+bypass_orig_flow:
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 	if (path.mnt->mnt_root == path.dentry)
 		stat->attributes |= STATX_ATTR_MOUNT_ROOT;
 	stat->attributes_mask |= STATX_ATTR_MOUNT_ROOT;
