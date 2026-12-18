@@ -6358,3 +6358,4 @@ bce2b68b891af3dd02fdc1603786c1c28db8bfad	exec: use flush_icache_user_range in re
 -	susfs: drop compatibility branches for kernels older than 4.19
 -	arm64: r8q: list the SuSFS options and restore the KernelSU config lines
 -	kernelsu: tidy the SuSFS setresuid, reboot and input hooks
+-	android: remove the C Binder driver, keep Rust Binder only
