@@ -13,12 +13,15 @@ subsystems brought forward from newer upstream Linux and the Android Common Kern
   SuSFS module); it accepts only the manager app bundled with the ROM;
 - the VFS and exec code SuSFS hooks into brought forward: directory reading (v5.8), path lookup (v5.12), `bprm_execve`
   (v5.9) and `statx` with mount ids (up to v6.8);
+- NoMount ([maxsteeel/nomount](https://github.com/maxsteeel/nomount)): path redirection and virtual files for systemless
+  modifications without mounting filesystems, ported to this kernel by Shiroyura (pull request #2);
 - a safety net for kernel updates: a panic early in an unconfirmed boot restarts into recovery instead of looping;
 - built for the SM8250 CPU (ARMv8.2) with CRC32/CRC32C in hardware (backported from v4.20);
 - GPU levels at 670 and 750 MHz on the faster speed bins (stock voltages, no undervolting);
 - the SM-G781B's Samsung LSI NFC and eSE drivers, so one kernel serves both models;
 - newer Qualcomm driver fixes, such as the GPU (KGSL) ioctl size check and FastRPC buffer overlap handling;
-- Rust support and the Rust binder driver, fanotify/inotify, BPF/BTF, UFS blk-mq with the SSG scheduler, and more.
+- Rust support and the Rust binder driver, the only binder driver in this kernel (the C driver is removed), fanotify/inotify,
+  BPF/BTF, UFS blk-mq with the SSG scheduler, and more.
 
 [`BACKPORTS.tsv`](BACKPORTS.tsv) lists every change on top of the UN1CA kernel base (`596368289cc3`, 4.19.325-cip136) in order:
 5803 upstream commits with their upstream commit id, and 557 local changes (`-`), such as adaptations, vendor-driver conversions
