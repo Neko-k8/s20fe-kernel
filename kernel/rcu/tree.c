@@ -2967,8 +2967,7 @@ __call_rcu(struct rcu_head *head, rcu_callback_t func)
 		 * time callback was passed to __call_rcu().
 		 */
 		if (atomic_inc_return(&doublefrees) < 4) {
-			pr_err("%s(): Double-freed CB %p->%pS()!!!  ", __func__, head, head->func);
-			mem_dump_obj(head);
+			pr_err("%s(): Double-freed CB %p->%pS()!!!\n", __func__, head, head->func);
 		}
 		WRITE_ONCE(head->func, rcu_leak_callback);
 		return;
