@@ -1025,7 +1025,7 @@ static sector_t max_io_len(sector_t sector, struct dm_target *ti)
 	 *   ti->max_io_len to override stacked chunk_sectors.
 	 */
 	if (ti->max_io_len) {
-		max_len = blk_max_size_offset(ti->table->md->queue,
+		max_len = blk_max_size_offset(dm_table_get_md(ti->table)->queue,
 					      target_offset, ti->max_io_len);
 		if (len > max_len)
 			len = max_len;
