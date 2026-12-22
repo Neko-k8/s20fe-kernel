@@ -398,8 +398,11 @@ static int alarmtimer_suspend(struct device *dev)
 	
 	if (ktime_to_ns(min) < 2 * NSEC_PER_SEC) {
 #if IS_ENABLED(CONFIG_SEC_PM)
-		pr_info("alarmtimer suspending blocked by %ps\n", min_alarm->function);
-		log_suspend_abort_reason("alarmtimer suspending blocked by %ps\n", min_alarm->function);
+		/* NULL when the nearest event is a freezer_delta nanosleep */
+		if (min_alarm) {
+			pr_info("alarmtimer suspending blocked by %ps\n", min_alarm->function);
+			log_suspend_abort_reason("alarmtimer suspending blocked by %ps\n", min_alarm->function);
+		}
 #endif
 		pm_wakeup_event(dev, 2 * MSEC_PER_SEC);
 		return -EBUSY;
