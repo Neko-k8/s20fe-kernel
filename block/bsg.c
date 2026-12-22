@@ -303,7 +303,10 @@ static long bsg_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	case SG_SET_TIMEOUT:
 		if (get_user(val, intp))
 			return -EFAULT;
-		q->sg_timeout = clock_t_to_jiffies(val);
+		if (val < 0)
+			return -EIO;
+		q->sg_timeout = min_t(unsigned long, clock_t_to_jiffies(val),
+				      min_t(unsigned long, UINT_MAX, MAX_JIFFY_OFFSET));
 		return 0;
 	case SG_GET_TIMEOUT:
 		return jiffies_to_clock_t(q->sg_timeout);
