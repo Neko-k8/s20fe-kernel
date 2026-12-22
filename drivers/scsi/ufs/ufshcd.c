@@ -11037,7 +11037,8 @@ out:
  * Supported commands:
  * UFS_IOCTL_QUERY
  */
-static int ufshcd_ioctl(struct scsi_device *dev, int cmd, void __user *buffer)
+static int ufshcd_ioctl(struct scsi_device *dev, unsigned int cmd,
+			void __user *buffer)
 {
 	struct ufs_hba *hba = shost_priv(dev->host);
 	int err = 0;
@@ -11058,7 +11059,7 @@ static int ufshcd_ioctl(struct scsi_device *dev, int cmd, void __user *buffer)
 		break;
 	default:
 		err = -ENOIOCTLCMD;
-		dev_dbg(hba->dev, "%s: Unsupported ioctl cmd %d\n", __func__,
+		dev_dbg(hba->dev, "%s: Unsupported ioctl cmd %u\n", __func__,
 			cmd);
 		break;
 	}
