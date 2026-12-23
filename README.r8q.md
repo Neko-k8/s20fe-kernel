@@ -18,7 +18,9 @@ subsystems brought forward from newer upstream Linux and the Android Common Kern
 - a safety net for kernel updates: a panic early in an unconfirmed boot restarts into recovery instead of looping;
 - built for the SM8250 CPU (ARMv8.2) with CRC32/CRC32C in hardware (backported from v4.20);
 - GPU levels at 670 and 750 MHz on the faster speed bins (stock voltages, no undervolting);
-- the SM-G781B's Samsung LSI NFC and eSE drivers, so one kernel serves both models;
+- the Samsung LSI NFC and eSE drivers of the 5G models, so one kernel serves the SM-G780G and the SM-G781B. The SM-G7810 has the
+  same NFC and eSE chips; support for it and for the SM-G781N, whose stock kernel also has a Melfas touchscreen driver,
+  comes with the next ROM release and has not been tested on a phone yet;
 - newer Qualcomm driver fixes, such as the GPU (KGSL) ioctl size check and FastRPC buffer overlap handling;
 - Rust support and the Rust binder driver, the only binder driver in this kernel (the C driver is removed), fanotify/inotify,
   BPF/BTF, UFS blk-mq with the SSG scheduler, and more.
