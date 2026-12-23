@@ -948,7 +948,11 @@ void ksu_stop_ksud_execve_hook(void)
 
 bool ksu_is_fastbootd_requested(void)
 {
+#ifdef CONFIG_KSU_FASTBOOTD_RESCUE
     return !ksu_boot_completed && is_volumeup_enough(volumeup_pressed_count);
+#else
+    return false;
+#endif
 }
 
 bool ksu_is_safe_mode()
