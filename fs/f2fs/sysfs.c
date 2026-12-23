@@ -1300,7 +1300,8 @@ static struct f2fs_attr f2fs_attr_##_name = {			\
 	.attr = {.name = __stringify(_name), .mode = 0444 },	\
 	.show = f2fs_sbi_show,					\
 	.struct_type = _struct_type,				\
-	.offset = offsetof(struct _struct_name, _elname),       \
+	.offset = offsetof(struct _struct_name, _elname),	\
+	.size = sizeof_field(struct _struct_name, _elname),	\
 }
 
 F2FS_RW_ATTR(GC_THREAD, f2fs_gc_kthread, gc_urgent_sleep_time,
