@@ -7352,3 +7352,5 @@ fd62de114f8c9df098dcd43b5d83c5714176dd12	scsi: ufs: Avoid to call REQ_CLKS_OFF t
 106397376c0369fcc01c58dd189ff925a2724a57	sbitmap: fix batching wakeup
 -	f2fs: set the size of the stat attributes in sysfs
 -	firmware: add the built-in Melfas firmware of the SM-G781N
+-	rust_binder: allocate the scatter-gather state with KVVec
+-	techpack: sec-camera: release the attachment of secure buffers

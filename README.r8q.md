@@ -25,7 +25,7 @@ subsystems brought forward from newer upstream Linux and the Android Common Kern
   BPF/BTF, UFS blk-mq with the SSG scheduler, and more.
 
 [`BACKPORTS.tsv`](BACKPORTS.tsv) lists every change on top of the UN1CA kernel base (`596368289cc3`, 4.19.325-cip136) in order:
-6764 upstream commits with their upstream commit id, and 589 local changes (`-`), such as adaptations, vendor-driver conversions
+6764 upstream commits with their upstream commit id, and 591 local changes (`-`), such as adaptations, vendor-driver conversions
 and configuration.
 
 ## Build
