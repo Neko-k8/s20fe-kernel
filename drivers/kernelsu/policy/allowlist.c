@@ -392,6 +392,9 @@ int ksu_get_uid_policy_snapshot(struct ksu_get_uid_policy_snapshot_cmd *cmd, str
     struct perm_data *p;
     u32 count = 0;
     int bucket;
+#ifndef CONFIG_KSU_DISABLE_MANAGER
+    u16 manager_appid;
+#endif
 
     mutex_lock(&ksu_uid_policy_mutex);
     hash_for_each (allow_list, bucket, p, list) {
@@ -411,7 +414,9 @@ int ksu_get_uid_policy_snapshot(struct ksu_get_uid_policy_snapshot_cmd *cmd, str
     cmd->generation = ksu_uid_policy_generation();
     cmd->count = count;
 #ifndef CONFIG_KSU_DISABLE_MANAGER
-    cmd->manager_appid = READ_ONCE(ksu_last_manager_appid);
+    // the appid is kept in a u16, widen its invalid value to the one of the uapi
+    manager_appid = READ_ONCE(ksu_last_manager_appid);
+    cmd->manager_appid = manager_appid == (u16)KSU_INVALID_APPID ? U32_MAX : manager_appid;
 #else
     cmd->manager_appid = 0;
 #endif
