@@ -73,12 +73,12 @@ endif
 # branch) would either stop the build or describe the kernel repository.
 # Pin the values of the imported commit instead; update them together with
 # any re-import:
-#   commit  ee6f4c6d95aceb355856382e933b796e32df47d1 (branch main)
-#   version 30000 + 4608 (git rev-list --count) + 700 = 35308
-#   tag     v4.2.0-rc3 (git describe --abbrev=0 --tags)
-KSU_VERSION     := 35308
-KSU_TAG_NAME    := v4.2.0-rc3
-KSU_COMMIT_SHA  := ee6f4c6d
+#   commit  5a0e8dd6cbfe62690d8060a3c3e98d35fe686eac (branch main)
+#   version 30000 + 4641 (git rev-list --count) + 700 = 35341
+#   tag     v1.0.0 (git describe --abbrev=0 --tags)
+KSU_VERSION     := 35341
+KSU_TAG_NAME    := v1.0.0
+KSU_COMMIT_SHA  := 5a0e8dd6
 KSU_BRANCH_NAME := main
 
 # call subst to process placeholders
