@@ -5,6 +5,7 @@
 # Kernel for Galaxy S20 FE Snapdragon (SM-G780G, SM-G781B, SM-G7810 and SM-G781N, r8q)
 
 Kernel source of the One UI 9 / Android 17 build for the S20 FE: <https://github.com/YatogamiRaito/s20fe-oneui9>.
+Telegram group of the project: [t.me/raitoproject](https://t.me/raitoproject)
 
 Base: Linux **4.19.325-cip137** ([UN1CA](https://github.com/salvogiangri/UN1CA) S20 FE kernel, Samsung SM8250 sources) with many
 subsystems brought forward from newer upstream Linux and the Android Common Kernel:
